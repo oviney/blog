@@ -15,7 +15,11 @@ layout: default
     <div class="article-section-line">
       <a href="{{ _cat_url | relative_url }}" class="section-link">{{ _cat }}</a>
       <span class="section-separator">|</span>
-      <span class="article-rubric">{{ page.rubric | default: page.title | truncatewords: 4 }}</span>
+      {% comment %} An author's rubric is never truncated. The title fallback is cut to four
+      words only when longer: Liquid 4.0.4's truncatewords adds "..." at exactly N words. {% endcomment %}
+      {% assign _rubric = page.rubric | strip %}
+      {% assign _title_words = page.title | split: " " %}
+      <span class="article-rubric">{% if _rubric != "" %}{{ _rubric }}{% elsif _title_words.size > 4 %}{{ page.title | truncatewords: 4 }}{% else %}{{ page.title }}{% endif %}</span>
     </div>
     {% endif %}
 
