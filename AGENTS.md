@@ -180,12 +180,66 @@ The following files require human review and must **never** be modified by any a
 ## Cross-Agent Conventions
 
 - **Build validation**: `bundle exec jekyll build` must pass before merging.
-- **Branching**: All work happens on a feature branch; PRs reference the issue (`Closes #N`).
+- **Branching & PR workflow**: All work happens on a feature branch; PRs reference the issue (`Closes #N`). Never push directly to `main` and never merge Pull Requests automatically.
 - **SCSS variables**: Never hardcode colours, fonts, or spacing — use variables from `_sass/economist-theme.scss`.
 - **Categories**: Use exactly `Quality Engineering`, `Software Engineering`, `Test Automation`, or `Security`.
 - **Max files per PR**: 30 — split larger changes across multiple PRs.
 - **Accessibility**: WCAG AA minimum (4.5:1 contrast ratio).
 - **No new dependencies** without explicit justification in the PR.
+
+---
+
+## Blog Publishing, Writing Standards & Workflow Guardrails
+
+### Jekyll Post Filename & Front Matter Schema
+
+Inferred from `_config.yml` (`markdown: kramdown`, `permalink: /:year/:month/:day/:title/`) and the most recent posts in `_posts/`, and enforced by `scripts/validate-posts.sh`:
+
+- **Filename format**: `_posts/YYYY-MM-DD-<slug>.md` (lowercase ASCII words separated by single hyphens; `<slug>` matches the `slug` front-matter key).
+- **Required front-matter keys** (validated by `scripts/validate-posts.sh`):
+  - `layout`: `post`
+  - `title`: quoted title string
+  - `date`: `YYYY-MM-DD` (must not be in the future)
+  - `author`: `"Ouray Viney"`
+  - `categories`: inline YAML array using only `Quality Engineering`, `Software Engineering`, `Test Automation`, or `Security`
+  - `tags`: inline bracket array with at least 2 lowercase-hyphenated tags (e.g., `tags: [quality-engineering, test-automation]`; never block-style YAML or uppercase characters)
+  - `image`: root-relative path to an existing image under `/assets/images/` (e.g., `/assets/images/<slug>-hero.svg`; rasters must be at least 100×100 px)
+- **Standard editorial & SEO keys** (present on all recent posts):
+  - `description`: concise 1–2 sentence meta description
+  - `subtitle`: editorial deck / subheadline
+  - `slug`: lowercase-hyphenated slug matching the filename suffix
+  - `image_alt`: descriptive alt text for the hero image
+  - `image_caption`: editorial caption for the hero image
+
+```yaml
+---
+layout: post
+title: "Article Title"
+date: YYYY-MM-DD
+author: "Ouray Viney"
+categories: ["Quality Engineering", "Test Automation"]
+description: "One or two concise sentences summarising the post for SEO and previews."
+subtitle: "A sharp deck framing the core engineering argument."
+slug: "short-kebab-slug"
+tags: [quality-engineering, test-automation]
+image: /assets/images/short-kebab-slug-hero.svg
+image_alt: "Descriptive alt text for the hero illustration."
+image_caption: "Editorial caption connecting the visual to the post's argument."
+---
+```
+
+### Writing Standards
+
+- **Voice & clarity**: Concise, direct, active voice. Lead with the engineering argument and cut preamble.
+- **Technical depth**: Staff-engineer technical depth grounded in real systems, trade-offs, failure modes, and checkable practices.
+- **Zero consulting filler**: No corporate buzzwords, passive hedging, or AI clichés.
+- **Evidence & honesty**: No invented claims, fabricated statistics, unverified quotes, or made-up URLs. Every factual claim or benchmark must cite a real, verifiable source.
+- **Editorial hygiene**: Strip any "Fact-Check Notes" or draft review notes from the article body before committing and place them in the Pull Request description instead.
+
+### Workflow Guardrails
+
+- **Never push directly to `main`.** Always create a feature branch (e.g., `post/YYYY-MM-DD-<short-slug>` for blog posts) and open a Pull Request against `main`.
+- **Never merge Pull Requests automatically.** Stop after opening or updating the PR and return the PR URL for human review and approval.
 
 ---
 
