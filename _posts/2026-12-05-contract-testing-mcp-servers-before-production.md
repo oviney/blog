@@ -8,9 +8,9 @@ author: "Ouray Viney"
 categories: ["Quality Engineering"]
 tags: [contract-testing, mcp, microservices, pact, ci-cd]
 slug: "contract-testing-mcp-servers-before-production"
-image: /assets/images/blog-default.svg
-image_alt: "Placeholder blog header graphic pending a dedicated hero image for contract testing MCP servers."
-image_caption: "Placeholder image — replace with a dedicated hero graphic before merging."
+image: /assets/images/contract-testing-mcp-servers-before-production-hero.svg
+image_alt: "An MCP server bridges an AI agent on the left to two separate API provider surfaces on the right through a central contract-verification gate that checks schemas and blocks breaking drift before production."
+image_caption: "Contract gates catch MCP API drift early"
 ---
 
 An MCP server sits in a deceptively fragile spot. It translates tool invocations from coding assistants or runtime agents into HTTP calls against downstream services, then shapes the responses back into something a model can act on. When an upstream API renames a field, drops a parameter, or alters a response shape without warning, the failure rarely shows up cleanly in a local unit test. It shows up when an agent call fails against a live service or misreads a payload.
@@ -53,13 +53,15 @@ Reviewing generated or hand-written contracts for overly rigid exact matchers is
 
 ## Gating Deploys with `can-i-deploy`
 
-Publishing a contract without a deployment gate is documentation; enforcing compatibility before release is a control. Tools like `can-i-deploy` query the broker's verification matrix—checking consumer versions, provider versions, branches, and target environments—to block promotion when required verifications are missing or failed.
+Publishing a contract without a deployment gate is documentation; enforcing compatibility before release is a control. Tools like `can-i-deploy` query the broker's verification matrix—checking consumer versions, provider versions, branches, and target environments—to block promotion when required verifications are missing or failed. Because environment-based checks evaluate compatibility against what is actually live, publishing pacts and verification results alone is not enough: the broker also needs current deployment records for each target environment.
 
 In CI, a practical sequence looks like this:
 
-1. Run consumer contract tests in isolation and publish the resulting pacts tagged with version and branch metadata.
-2. Verify provider implementations (or publish and cross-check provider specifications where BDCT is used) and publish verification results tied to concrete provider versions.
-3. Run `can-i-deploy` against the target environment before deploying so incompatible versions are stopped prior to rollout.
+1. Initialize deployment records for each target environment in the broker so `can-i-deploy` has an accurate baseline of the consumer and provider versions currently running.
+2. Run consumer contract tests in isolation and publish the resulting pacts tagged with version and branch metadata.
+3. Verify provider implementations (or publish and cross-check provider specifications where BDCT is used) and publish verification results tied to concrete provider versions.
+4. Run `can-i-deploy` against the target environment before deploying so incompatible versions are stopped prior to rollout.
+5. Run `record-deployment` after each successful consumer or provider deployment so subsequent compatibility checks reflect the versions actually running in that environment.
 
 ## Where Contract Testing Stops
 
