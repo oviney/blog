@@ -27,6 +27,10 @@ Readers: anyone reading a viney.ca article. Owner: the editorial voice of the ki
 3. With no rubric, a title longer than four words is cut to four words plus `...` (unchanged).
 4. A content spec checks every `_posts/` and `_review/` page's rendered kicker against its
    source front matter, and fails if any of the three branches above is not exercised.
+   Posts dated in the future are skipped (Jekyll's default `future: false` does not build
+   them, and posts have been merged a day ahead of their date). The "rubric branch exercised"
+   guard is an intended tripwire: today only `green-build-safe` carries a `rubric:`, so
+   dropping that kicker on publish turns CI red on purpose.
 5. No other rendered output changes; no SCSS change.
 
 ## Commands

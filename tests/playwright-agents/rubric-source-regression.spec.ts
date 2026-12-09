@@ -64,6 +64,10 @@ function collectPages(): Page[] {
     if (fm.date instanceof Date) {
       [y, mo, d] = [String(fm.date.getUTCFullYear()), pad(fm.date.getUTCMonth() + 1), pad(fm.date.getUTCDate())];
     }
+    // Jekyll's default `future: false` does not build a post dated after the build,
+    // and posts are sometimes merged a day ahead of their date. Skip, don't 404.
+    const postTime = fm.date instanceof Date ? fm.date.getTime() : Date.UTC(+y, +mo - 1, +d);
+    if (postTime > Date.now()) continue;
     const slug = slugifyPretty(fm.slug != null && String(fm.slug) ? String(fm.slug) : m[4]);
     const url = typeof fm.permalink === 'string' ? fm.permalink : `/${y}/${mo}/${d}/${slug}/`;
     pages.push({ url, source: `_posts/${name}`, ...expectedRubric(fm) });
