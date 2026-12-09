@@ -99,7 +99,7 @@ with the correct label instead of making the change yourself.
 - No broken internal links
 - Markdown files must be valid (no unclosed front matter, no broken Liquid tags)
 - Shell scripts must pass `bash -n <script>` (syntax check)
-- PRs must be scoped to ≤ 30 files; split larger changes into multiple PRs
+- PRs must be scoped to ≤ 15 files (`scripts/check-pr-scope.sh` Rule 2); split larger changes into multiple PRs
 - Every PR must reference an issue (`Closes #N`)
 - No new dependencies without explicit justification in the PR description
 

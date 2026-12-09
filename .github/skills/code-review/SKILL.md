@@ -177,7 +177,6 @@ Use this template when writing a review:
 
 - [`AGENTS.md`](../../../AGENTS.md) — agent roster and scope rules
 - [`scripts/check-pr-scope.sh`](../../../scripts/check-pr-scope.sh) — automated scope validation
-- [`scripts/eval-agent-pr.sh`](../../../scripts/eval-agent-pr.sh) — PR quality rubric scoring
 
 ## Success Criteria
 
