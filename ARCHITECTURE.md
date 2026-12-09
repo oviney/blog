@@ -139,6 +139,5 @@ Changes to `main` must pass all automated checks before serving live traffic:
 ## Related Documentation
 
 - [GETTING_STARTED.md](GETTING_STARTED.md) — local setup and development workflow
-- [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md) — current production state
 - [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md) — day-to-day development guide
 - [.github/skills/README.md](.github/skills/README.md) — agent skill files index
