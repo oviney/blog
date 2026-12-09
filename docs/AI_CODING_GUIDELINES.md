@@ -8,7 +8,7 @@ This file provides guidance for AI coding assistants (like GitHub Copilot, Claud
 
 **Knowledge Persistence Rule**:
 - If you learn a new pattern or fix a recurring bug, you MUST create or update a skill file to persist that knowledge.
-- Use the template at [`.github/skills/_template/SKILL.md`](../.github/skills/_template/SKILL.md).
+- Keep it short: a `SKILL.md` with `name` and `description` front matter, specific to this blog.
 - Skills are version-controlled and shared across sessions.
 
 **Existing Skills**:
