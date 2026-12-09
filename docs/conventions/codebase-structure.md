@@ -37,7 +37,6 @@ economist-blog-v5/
 │
 ├── docs/                    # Documentation
 │   ├── conventions/         # Code standards
-│   ├── CURRENT_STATE.md     # Project status
 │   ├── DEVELOPMENT_WORKFLOW.md
 │   └── MIGRATION_LOG.md
 │
