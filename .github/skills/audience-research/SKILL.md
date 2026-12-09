@@ -95,7 +95,6 @@ editorial, or QA execution.
 
 - `AGENTS.md` - persona boundaries and handoffs
 - `CLAUDE.md` - local/direct lifecycle and label guidance
-- `.github/workflows/research-sweep.yml` - recurring research intake
 - `references/accessibility-checklist.md` - baseline usability/a11y heuristics
 - `tests/playwright-agents/interactive-elements.spec.ts` - interaction and target-size checks
 - `tests/playwright-agents/responsive.spec.ts` - responsive navigation behaviour checks
