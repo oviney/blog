@@ -24,7 +24,6 @@
     "test:agents:heal": "npx playwright heal --interactive",
     "test:security": "node scripts/check-npm-audit.js",
     "pretest": "echo 'Ensure Jekyll is running on port 4000 before running tests'",
-    "dashboard": "echo 'Dashboard available at: https://oviney.github.io/blog/dashboard/' && npx serve dashboard --port 8081",
     "dashboard:dev": "npx serve dashboard --port 8081",
     "test:selection": "node scripts/check-playwright-selection.js"
   },

@@ -126,9 +126,26 @@ exclude:
   - CHANGELOG.md
   - worktrees/
   - .worktrees/
-
-include:
-  - dashboard/
+  # Repo tooling and agent context — never part of the published site (#1426)
+  - agents/
+  - hooks/
+  - references/
+  - scripts/
+  - specs/
+  - tasks/
+  - tests/
+  - AGENTS.md
+  - ARCHITECTURE.md
+  - CLAUDE.md
+  - GETTING_STARTED.md
+  - README.md
+  - ROADMAP.md
+  - SECURITY.md
+  - SPEC.md
+  - decisions.md
+  - content-remediation-queue.json
+  - playwright.config.ts
+  - seed.spec.ts
 
 # Giscus comments (GitHub Discussions-based)
 giscus:
