@@ -2,6 +2,7 @@
 layout: post
 title: "The Hidden Cost of Flaky Tests"
 date: 2026-07-24
+last_modified_at: 2026-12-06
 author: Ouray Viney
 categories: ["Quality Engineering", "Test Automation", "Software Engineering"]
 description: "Flaky tests consume engineering time and make failures harder to trust. What published case studies can and cannot tell us."
@@ -35,3 +36,13 @@ For the broader maintenance cost, see [Test Automation’s Dirty Secret](/2026/0
 ## References
 
 1. Google Testing Blog, [Flaky Tests at Google and How We Mitigate Them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html), 2016.
+
+## Correction
+
+**Correction (December 6th 2026):** This article has been substantially revised since it was published on July 24th 2026. The original version contained errors of fact and attribution serious enough that most of its argument had to be withdrawn rather than amended.
+
+The original credited one cited paper to an author of a different paper, and gave another a title that does not exist. It stated the cost of an automatic test rerun in dollars where the source gives cents, an error of a hundredfold, and carried the resulting ratio through the argument. It attributed a root-cause statistic to a study that reports no such finding and in fact disputes it. It hardened Google's "involve a flaky test" into "caused by", and Atlassian's "as much as 21%, in the past" into a flat present-tense claim. It included a chart whose "genuine defect" shares appear in no source, having been produced by subtracting the flaky-test share from 100, and that chart has been removed.
+
+The original also argued that automatic retries are "an anaesthetic, not a cure" while citing a paper whose authors drew the opposite conclusion from the same evidence, and shifted their own effort towards automatic reruns because of it.
+
+Every claim that could not be verified against a primary source has been removed. The article is correspondingly shorter and its title has changed; the web address is unchanged. We regret the errors.
