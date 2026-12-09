@@ -130,7 +130,6 @@ rg "agent:|planning-and-task-breakdown|github-issues-workflow|jekyll-qa|editoria
 - [`CLAUDE.md`](../../../CLAUDE.md) — repo-level AI agent context
 - [`.github/copilot-instructions.md`](../../copilot-instructions.md) — agent routing rules
 - [`decisions.md`](../../../decisions.md) — architectural decision log
-- [`.github/skills/_template/SKILL.md`](./../_template/SKILL.md) — skill file template
 
 ## Success Criteria
 
