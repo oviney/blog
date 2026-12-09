@@ -176,7 +176,6 @@ Use this template when writing a review:
 ## Related Files
 
 - [`AGENTS.md`](../../../AGENTS.md) — agent roster and scope rules
-- [`.github/skills/_template/SKILL.md`](../_template/SKILL.md) — skill file template
 - [`scripts/check-pr-scope.sh`](../../../scripts/check-pr-scope.sh) — automated scope validation
 - [`scripts/eval-agent-pr.sh`](../../../scripts/eval-agent-pr.sh) — PR quality rubric scoring
 
