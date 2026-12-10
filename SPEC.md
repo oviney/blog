@@ -1,121 +1,71 @@
-# SPEC — Restore the product boundary of `oviney/blog`
+# SPEC — Render the article kicker (rubric) verbatim
 
-**Cycle:** 2026-08-29 · **Branch series:** `chore/*`, `docs/*`
-**Prior cycle:** [masthead grid alignment](tasks/archive/2026-08-29-masthead-grid-alignment/SPEC.md) (shipped as #1282)
+**Cycle:** 2026-12-09 · **Branch:** `fix/rubric-kicker-truncation`
+**Prior cycle:** [product boundary](tasks/archive/2026-08-29-product-boundary/SPEC.md) (shipped through #1314)
+**Origin:** fix written and verified on 2026-11-12 as `ddc5255` on the unpushed branch
+`fix/rubric-truncatewords-off-by-one` (worktree `~/code/blog-rubric`). It stalled because the
+pre-push lifecycle gate only records `test`/`review` in sessions started in `~/code/blog`.
+This cycle brings it onto current `main` and ships it.
 
-## 1. Problem
+## Objective
 
-`oviney/blog` is the source repository for the viney.ca publication. It is
-currently running three products under one roof, and the two nobody asked for
-consume most of the throughput.
+The kicker above a post title (`.article-rubric` in `_layouts/post.html`) must show what the
+author wrote. Today it is piped through `truncatewords: 4`, and Liquid 4.0.4 appends `...`
+when a string has **at least** N words, not more than N. So:
 
-Measured on 2026-08-29:
+- an author rubric of four words ("Trust in a signal", the kicker of the pending post
+  `green-build-safe`) renders as "Trust in a signal...";
+- every post with no rubric and a four-word title shows a spurious ellipsis. Live today on
+  "Platform engineering's adoption trap" and "What Code Coverage Misses".
 
-| Surface | Lines | Share |
-|---|---:|---:|
-| **The publication** — theme 4,694 · layouts/includes 884 · 29 posts 1,686 | ~7,300 | 24% |
-| **Agent governance** — 25 skill files 7,453 · scripts 6,113 · meta docs 5,271 | ~18,800 | 62% |
-| **Agent observability** — 21 workflows 3,430 · `.claude/` 937 | ~4,400 | 14% |
+Readers: anyone reading a viney.ca article. Owner: the editorial voice of the kicker.
 
-The same ratio shows in delivery. Of the last 250 merged PRs: **76** CI/agent
-machinery, **51** docs/governance, **35** site/theme, **22** dependency bumps,
-**7** content. And of the last **300 workflow runs, 295** were `CI Orchestrator`
-(169) and `CI Health Monitor` (126) — automation observing automation. **None of
-those 300 runs was a site deploy.**
+## Acceptance criteria
 
-The cost is not theoretical. On 2026-08-29 the repository was in this state:
+1. A non-blank `rubric:` renders verbatim (stripped of surrounding whitespace), at any length.
+2. With no rubric, a title of four words or fewer renders verbatim, with no ellipsis.
+3. With no rubric, a title longer than four words is cut to four words plus `...` (unchanged).
+4. A content spec checks every `_posts/` and `_review/` page's rendered kicker against its
+   source front matter, and fails if any of the three branches above is not exercised.
+   Posts dated in the future are skipped (Jekyll's default `future: false` does not build
+   them, and posts have been merged a day ahead of their date). The "rubric branch exercised"
+   guard is an intended tripwire: today only `green-build-safe` carries a `rubric:`, so
+   dropping that kicker on publish turns CI red on purpose.
+5. No other rendered output changes; no SCSS change.
 
-- `main` had failed nightly Content Validation **seven consecutive nights**
-- **no deploy since 2026-08-17** (12 days)
-- **no human merge since 2026-08-16** (13 days)
-- **#1282 had been green and unmerged for 14 days**
-- 3,599 files of vendored Ruby gems were tracked *despite* `vendor/` appearing in
-  `.gitignore` twice — **87% of all tracked files**, and a 211 MB `.git`
+## Commands
 
-A publication that ships two posts a month should not be able to accumulate that.
+```bash
+bundle exec jekyll build
+bundle exec jekyll serve --config _config.yml,_config_dev.yml
+npx playwright test tests/playwright-agents/rubric-source-regression.spec.ts
+npx playwright test            # full suite, dev server running
+```
 
-This is not a new diagnosis. `CLAUDE.md` ("Product Boundary"), `ROADMAP.md`
-("Operating Model") and `docs/CURRENT_STATE.md` all already say the machinery is
-"supporting infrastructure" and a "candidate for extraction". **The recognition
-was written months ago and never acted on.** This cycle acts on it.
+## Project structure (files in scope)
 
-## 2. Goal
+| File | Change |
+|---|---|
+| `_layouts/post.html` | Rubric rendering branches (criteria 1-3) |
+| `tests/playwright-agents/rubric-source-regression.spec.ts` | Source-vs-render contract spec (criterion 4) |
+| `scripts/playwright-policy.cjs` | Registers the spec in the content-spec group |
+| `SPEC.md`, `tasks/plan.md`, `tasks/todo.md` | This cycle's docs; prior cycle archived |
 
-Make the publication the thing this repository is optimised for, and make every
-remaining piece of machinery earn its place by that measure.
+## Code style
 
-## 3. Scope
+Liquid in layouts follows the existing `{% assign %}` + inline `{% if %}` pattern with a
+`{% comment %}` explaining the non-obvious Liquid behaviour. The spec mirrors
+`excerpt-source-regression.spec.ts`: derive URLs from source, compare rendered text.
 
-### In scope
+## Testing strategy
 
-| ID | Outcome |
-|----|---------|
-| **D1** | `main` is green and deploying, and stays that way without a human noticing it broke |
-| **D2** | The draft producer cannot redden `main` again |
-| **D3** | Tracked files reflect the source, not the build — no vendored gems, no debug screenshots, no ignore rules contradicting reality |
-| **D4** | Every workflow and script either runs and is acted on, or is deleted |
-| **D5** | One backlog is authoritative; the rest are archived or deleted |
-| **D6** | The extraction of the agent framework is specified precisely enough to execute, with a decision recorded |
+- Contract spec red on the unfixed layout (exactly the three known defects), green with the fix.
+- Full Playwright suite, `jekyll build`, `validate-posts.sh --all` before push.
+- CI's required checks on the PR.
 
-### Out of scope
+## Boundaries
 
-- **Executing** the extraction (D6 delivers the spec and the ADR; creating repos
-  and moving code is a separate cycle and needs owner action)
-- Rewriting git history to reclaim the 211 MB (untracking stops the growth;
-  rewriting is destructive, needs owner sign-off, and can follow later)
-- Any change to the theme, layouts, or published posts
-- `_config.yml`, `Gemfile`, `Gemfile.lock`, `.github/CODEOWNERS`,
-  `.github/copilot-instructions.md` — protected, unbypassable
-
-## 4. Acceptance criteria
-
-**D1 — `main` green**
-- `scripts/validate-post-quality.sh` reports 0 errors on `main`
-- The nightly Quality Tests run succeeds
-- A deploy has run since this cycle began
-
-**D2 — producer cannot redden `main`**
-- The defect fails in the producing repository, not in this one
-- A regression test asserts the exact string that caused the outage
-- #1289 is closed by a merged producer-side fix, not by another content patch
-
-**D3 — tracked files reflect source**
-- `git ls-files vendor | wc -l` is `0`
-- `git ls-files .playwright-mcp | wc -l` is `0`
-- No path is both listed in `.gitignore` and tracked
-- `bundle exec jekyll build` still passes; local dev is unaffected
-
-**D4 — machinery earns its place**
-- Every retained workflow has run within 30 days *and* something acts on its output
-- Every deleted workflow/script is named in the PR body with its last run date
-- No workflow is left in a permanent `action_required` state
-- CI run volume is no longer dominated by self-observation
-
-**D5 — one backlog**
-- Exactly one file is the local queue; the others are archived with a pointer
-- The rule for what belongs in GitHub Issues vs. the local file is written down
-- No open item is silently dropped in the consolidation
-
-**D6 — extraction specified**
-- An ADR records the decision, the alternatives, and the reversal cost
-- The spec names exactly which paths move, what replaces them here, and how this
-  repo consumes them afterwards
-- The spec is executable by someone who was not in this session
-
-## 5. Constraints
-
-- Every change ships as its own PR through the existing gates. No direct pushes
-  to `main`, including for the cleanup PRs.
-- The scope guard caps a PR at 15 files (Rule 2). The `vendor/` untrack is
-  structurally atomic and cannot be split without leaving `main` in a worse
-  state, so it carries `bulk-content` — the one deliberate use of that label
-  this cycle, justified in its PR body.
-- Deletions must be *verified* unused, not assumed. Read before deleting.
-- Nothing here may change what a reader sees on viney.ca.
-
-## 6. Non-goals stated explicitly
-
-This cycle does **not** argue that the agent machinery is bad work. Much of it is
-careful, and the scope guard in particular has caught real defects. The argument
-is only that it does not belong in the repository that publishes the blog, and
-that keeping it here has measurably starved the publication.
+- **Always:** keep the title-fallback truncation for long titles; ship through a PR and CI.
+- **Ask first:** changing `.article-rubric` styling, or the rubric of any post.
+- **Never:** touch protected files (`_config.yml`, `Gemfile*`, `CODEOWNERS`,
+  `copilot-instructions.md`); bypass the pre-push lifecycle gate.
