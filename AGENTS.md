@@ -156,7 +156,7 @@ Every cross-persona handoff must include at least these fields:
 |-------|------------------|
 | **Context** | One-line summary of the intent — what problem is being solved and why the handoff is happening now. |
 | **Work done** | Files touched and their outcomes (what changed, what passed, what was deliberately left alone). |
-| **Artifacts / PRs** | Links to the branch, PR, issue, failing CI job, or screenshot the next owner needs. `GH-<number>`, a bare `#<number>`, and full URLs are all safe — the orchestrator reads issue refs only from closing keywords (GH-1183). |
+| **Artifacts / PRs** | Links to the branch, PR, issue, failing CI job, or screenshot the next owner needs. `GH-<number>`, a bare `#<number>`, and full URLs are all safe. |
 | **Open questions** | The specific blocker, decision, or ambiguity that requires the receiving persona's expertise. |
 | **Next owner** | The target persona, consistent with this persona's `**Handoff triggers**:` row and the Mermaid graph above. |
 | **Acceptance checks** | The conditions that let the next owner confirm the handoff is resolved (e.g. `bundle exec jekyll build` passes, a specific test is green, contrast meets WCAG AA). |
@@ -257,7 +257,7 @@ Task arrives
     ├── Tests / CI / QA? ──────────────────────→ jekyll-qa
     ├── Jekyll build / Liquid templates? ──────→ jekyll-development
     ├── Git / branch / PR / commit? ───────────→ git-operations
-    ├── Sprint planning / backlog? ────────────→ planning
+    ├── Sprint planning / backlog? ────────────→ planning-and-task-breakdown (upstream)
     └── Code review? ──────────────────────────→ code-review
 ```
 
@@ -265,7 +265,7 @@ Task arrives
 |-------|------------------|-------|
 | **REPORT** | Bug, incident, feature request | `github-issues-workflow` |
 | **DISCOVER** | Audience research, usability review, reader journey | `audience-research` |
-| **PLAN** | Sprint planning, task breakdown | `planning` |
+| **PLAN** | Sprint planning, task breakdown | `planning-and-task-breakdown` (upstream) |
 | **BUILD** | Jekyll, SCSS, Liquid, layouts | `jekyll-development` + `economist-theme` |
 | **WRITE** | Blog posts, drafts, SEO | `editorial` |
 | **TEST** | Playwright, pa11y, Lighthouse, CI | `jekyll-qa` |
@@ -286,8 +286,6 @@ See [`decisions.md`](decisions.md) for a log of architectural decisions that spa
 
 Every documentation file has an explicit owner and a review cadence.
 Ownership means the agent is responsible for keeping the file accurate and up to date.
-The automated doc-audit workflow (`.github/workflows/doc-audit.yml`) flags stale or broken
-docs and assigns issues to the appropriate owner.
 
 | File / Path | Owner | Review cadence |
 |---|---|---|
@@ -306,21 +304,3 @@ docs and assigns issues to the appropriate owner.
 | `README.md`, `GETTING_STARTED.md` | General Agent | On any setup change |
 | `CHANGELOG.md` | General Agent | On every sprint |
 | `ARCHITECTURE.md` | General Agent | On any structural change |
-
-### Doc-Audit Automation
-
-The `.github/workflows/doc-audit.yml` workflow runs every Monday at 08:00 UTC (and on manual dispatch) and performs:
-
-**Structural checks:**
-- All internal Markdown links in `*.md` files resolve to existing files
-- All `bash` / `sh` code blocks in skill files reference known commands (see `scripts/doc-audit.sh` for the full allow-list)
-- All file paths explicitly referenced in docs (`` `path/to/file` `` patterns) exist in the repo
-- All workflow files referenced in docs exist in `.github/workflows/`
-- Shared routing docs (`AGENTS.md`, `CLAUDE.md`, `.github/skills/README.md`) do not reference missing command-layer or persona-layer directories
-
-**Staleness checks:**
-- Skill files not updated in > 90 days → flag for human review
-- `AGENTS.md` agent roster labels match actual GitHub labels in the repo
-
-When a check fails, the workflow files a GitHub issue with label `doc-debt` and `P2:medium`
-so the correct owner can address it promptly.

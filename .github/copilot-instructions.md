@@ -75,7 +75,7 @@ If the issue requires changes outside your scope, comment on the issue explainin
 - WCAG AA accessibility compliance (4.5:1 contrast minimum)
 - Responsive at 320px, 768px, 1024px viewports
 - Follow existing code patterns — read surrounding code before editing
-- Maximum 30 files per PR — if more are needed, split into multiple PRs
+- Maximum 15 files per PR (`scripts/check-pr-scope.sh` Rule 2) — if more are needed, split into multiple PRs
 - Every PR must reference an issue (`Closes #N`)
 
 ## Scope Discipline — NEVER do these things
