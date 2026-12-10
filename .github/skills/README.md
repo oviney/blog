@@ -14,15 +14,19 @@ for persona boundaries and `CLAUDE.md` for the local lifecycle backbone.
 
 ## Lifecycle Backbone (upstream)
 
-| Phase | Upstream skill | Blog augmentation |
-|---|---|---|
-| Define | `spec-driven-development` | `github-issues-workflow` for tracked work |
-| Plan | `planning-and-task-breakdown` | — |
-| Build | `incremental-implementation` | `jekyll-development`, `economist-theme`, or `editorial` |
-| Verify | `test-driven-development` | `jekyll-qa` |
-| Review | `code-review-and-quality` | `code-review` |
-| Ship | `git-workflow-and-versioning` | `git-operations` |
-| Discovery | `using-agent-skills` (local) | — |
+| Phase | Local wrapper | Upstream skill | Blog augmentation |
+|---|---|---|---|
+| Define | `/spec` | `spec-driven-development` | `github-issues-workflow` for tracked work |
+| Plan | `/plan` | `planning-and-task-breakdown` | — |
+| Build | `/build` | `incremental-implementation` | `jekyll-development`, `economist-theme`, or `editorial` |
+| Verify | `/test` | `test-driven-development` | `jekyll-qa` |
+| Review | `/review` | `code-review-and-quality` | `code-review` |
+| Ship | `/ship` | `git-workflow-and-versioning` | `git-operations` |
+| Discovery | — | — | `using-agent-skills` |
+
+The local `/test` and `/review` wrappers record the exact content tested and
+reviewed for the lifecycle push gate. Invoke those wrappers, not only the
+upstream guide, before pushing.
 
 ## Blog Skills
 
@@ -44,8 +48,8 @@ for persona boundaries and `CLAUDE.md` for the local lifecycle backbone.
 - `/spec` → `spec-driven-development` + `github-issues-workflow`
 - `/plan` → `planning-and-task-breakdown`
 - `/build` → `incremental-implementation` + the relevant blog skill
-- `/test` → `test-driven-development` + `jekyll-qa`
-- `/review` → `code-review-and-quality` + `code-review`
+- `/test` → local snapshot-recording wrapper + `test-driven-development` + `jekyll-qa`
+- `/review` → local snapshot-recording wrapper + `code-review-and-quality` + `code-review`
 - `/ship` → `git-workflow-and-versioning` + `git-operations`
 
 Add a new skill here only when it encodes something specific to this blog.
