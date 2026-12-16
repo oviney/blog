@@ -366,7 +366,6 @@ assets/images/blog-default.svg
 - [`_sass/economist-theme.scss`](../../../_sass/economist-theme.scss) - Main theme file
 - [`_layouts/default.html`](../../../_layouts/default.html) - Base layout
 - [`_layouts/post.html`](../../../_layouts/post.html) - Article layout
-- [`docs/CURRENT_STATE.md`](../../../docs/CURRENT_STATE.md) - Theme implementation history
 - [`README.md`](../../../README.md) - Theme overview
 
 ## Success Criteria
