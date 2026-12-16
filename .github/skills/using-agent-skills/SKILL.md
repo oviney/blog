@@ -18,10 +18,11 @@ are augmentations layered onto the lifecycle rather than replacements for it.
 This meta-skill helps you choose the callable local lifecycle skill first, then
 add any repo-specific skill that sharpens execution for viney.ca.
 
-The upstream-aligned guides live in `.github/skills/spec-driven-development/`,
-`.github/skills/incremental-implementation/`, and similar folders. Treat those as
-reference docs backing the callable local skills such as `spec`, `build`, `test`,
-`review`, and `ship`.
+The generic lifecycle skills (`spec-driven-development`,
+`planning-and-task-breakdown`, `incremental-implementation`,
+`test-driven-development`, `code-review-and-quality`,
+`git-workflow-and-versioning`) come from the upstream `agent-skills` plugin and
+are not vendored in this repo. `.github/skills/` holds only blog-specific skills.
 
 For issue-assigned **Copilot cloud agent** work, stay inside this repo-authored
 instruction envelope:
