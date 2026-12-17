@@ -28,9 +28,9 @@ directly in this repository. Read this first, then follow the references below.
 
 For direct/local agent sessions in this repo, the upstream `agent-skills`
 lifecycle is the mandatory working backbone. In this runtime, agents must invoke the
-callable local lifecycle skills first, then use the upstream-aligned reference
-guides in `.github/skills/` plus any viney.ca blog skill needed for repo-specific
-constraints and conventions.
+lifecycle skills from the upstream `agent-skills` plugin first, then add any
+viney.ca blog skill from `.github/skills/` needed for repo-specific constraints
+and conventions. Generic lifecycle skills are not vendored here (ADR-012).
 
 Issue-assigned **Copilot cloud agents** still follow the label-first routing in
 `.github/copilot-instructions.md`; this file describes the lifecycle backbone for

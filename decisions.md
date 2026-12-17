@@ -125,7 +125,7 @@ Revisit when **any** of these becomes true:
 ## ADR-011: Extract the Agent Framework — the Classification ADR-008 Asked For
 
 **Date**: August 2026
-**Status**: Active — classification agreed, execution not yet scheduled
+**Status**: Superseded by [ADR-012](#adr-012-delete-rather-than-extract--the-blog-repo-holds-the-blog) — the classification stands; the extract bucket was deleted instead
 **Supersedes nothing. Executes [ADR-008](#adr-008-publication-first-repository-boundary).**
 
 **Context**: ADR-008 (May 2026) decided this repository is publication-first and
@@ -199,3 +199,48 @@ moving it is not a way of keeping it.
 ---
 
 *Add new decisions below this line, following the ADR-NNN format.*
+
+## ADR-012: Delete Rather Than Extract — the Blog Repo Holds the Blog
+
+**Date**: December 2026
+**Status**: Active — executed in epic #1425
+**Supersedes [ADR-011](#adr-011-extract-the-agent-framework--the-classification-adr-008-asked-for)'s
+execution plan. Keeps its classification.**
+
+**Context**: ADR-011 classified the agent framework as *extract* but deferred
+execution. A December 2026 audit (#1425) found the extract bucket had not
+become more useful in the meantime:
+
+- 59 of 63 open issues were auto-filed by scheduled reporters and unread.
+- The Copilot cloud agent the orchestrator routed work to had zero runs.
+- Jekyll was publishing `CLAUDE.md`, `AGENTS.md`, `scripts/`, `hooks/`,
+  `tasks/` and the agent dashboard to www.viney.ca, because files without
+  front matter are copied into `_site` verbatim.
+- The twenty vendored lifecycle skills were trimmed copies of the installed
+  upstream `agent-skills` plugin, shadowing the fuller originals.
+
+ADR-011 itself said anything extracted must be *actively used* in its new home
+or *deleted*. Nothing in the bucket had an active user.
+
+**Decision**: Delete the extract bucket instead of moving it.
+
+1. **Never publish repo tooling.** `_config.yml` `exclude:` lists every
+   non-reader path; `sitemap-exclusions.spec.ts` asserts they 404 (#1426).
+2. **Retire agent automation and scheduled reporters.** Only `jekyll.yml`,
+   `test-build.yml`, `test-quality.yml`, `content-validation.yml`,
+   `production-smoke-tests.yml` and `copilot-setup-steps.yml` remain
+   (#1427, #1428, #1429).
+3. **Vendor only blog-specific skills.** `.github/skills/` holds skills that
+   encode viney.ca rules; generic lifecycle skills resolve from the upstream
+   plugin (#1430).
+4. **One definition per agent.** Custom agents live in `.claude/agents/`; the
+   drifted root `agents/` copies are removed (#1431).
+
+**Consequences**: The repository now separates cleanly into the publication
+(`_posts/`, `_layouts/`, `_includes/`, `_sass/`, `assets/`, pages) and a small
+set of quality gates that protect it. A new workflow or skill must answer
+ADR-011's test — *does this exist to publish, validate, deploy or protect
+viney.ca?* — and must have a named reader for any output it produces. A
+scheduled job whose output nobody reads is the failure mode this ADR removes.
+
+Reversal is cheap: everything deleted is in git history.
