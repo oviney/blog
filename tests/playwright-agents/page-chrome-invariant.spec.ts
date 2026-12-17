@@ -17,8 +17,7 @@ import { test, expect, request as playwrightRequest } from '@playwright/test';
  * remember to add it to a screenshot list.
  *
  * Why sitemap.xml as the source of truth: it is precisely the set of pages the
- * site publishes to readers and crawlers. Deliberately un-chromed internal
- * tools (the noindex Playwright healing dashboard at /dashboard/) and utility
+ * site publishes to readers and crawlers. Utility
  * routes excluded from the sitemap (e.g. /search/, which sets sitemap:false)
  * are intentionally out of scope here — those are covered, where it matters, by
  * the pixel gate instead. If a stray page ever becomes reader-facing it will

@@ -1,68 +1,56 @@
 # Skills Index
 
-For direct/local agent work in this repo, the upstream `agent-skills` lifecycle
-is the working backbone, with viney.ca blog skills layered on top where
-repo-specific guidance is helpful.
+The skills in this directory are **blog-specific**: they encode the workflows,
+constraints, and quality gates for running viney.ca. Generic engineering
+lifecycle skills (`spec-driven-development`, `planning-and-task-breakdown`,
+`incremental-implementation`, `test-driven-development`,
+`code-review-and-quality`, `git-workflow-and-versioning`, and the rest) come
+from the upstream [`agent-skills`](https://github.com/addyosmani/agent-skills)
+plugin and are not vendored here (ADR-012, #1430).
 
-Issue-assigned **Copilot cloud agents** still follow repo instructions in
-`.github/copilot-instructions.md`, then any matching path instructions in
-`.github/instructions/`.
+Issue-assigned **Copilot cloud agents** follow `.github/copilot-instructions.md`,
+then any matching path instructions in `.github/instructions/`. Use `AGENTS.md`
+for persona boundaries and `CLAUDE.md` for the local lifecycle backbone.
 
-Use `AGENTS.md` for persona boundaries, ownership, and handoffs, and use
-`CLAUDE.md` for the local/direct lifecycle backbone. The upstream-aligned files in
-this directory are reference guides; the callable skills in this environment are the
-local lifecycle skills such as `spec`, `planning-and-task-breakdown`, `build`,
-`test`, `review`, and `ship`.
+## Lifecycle Backbone (upstream)
 
-Custom agents and MCP/tool integrations are runtime-dependent. Treat them as
-optional execution aids when available, not as guarantees across every runtime.
-
-These skills exist to operate **the viney.ca blog repository**. They are not a
-claim that `oviney/blog` should be the permanent home for every reusable Copilot
-or agent-governance pattern. When a workflow becomes useful beyond this site,
-prefer extracting it rather than broadening the repo's purpose indefinitely.
-
-## Lifecycle Backbone
-
-| Phase | Callable skill | Reference file | Notes |
+| Phase | Local wrapper | Upstream skill | Blog augmentation |
 |---|---|---|---|
-| Define | **`spec`** | [spec-driven-development/SKILL.md](spec-driven-development/SKILL.md) | Define objective, commands, testing strategy, boundaries, and success criteria before code |
-| Plan | **`planning-and-task-breakdown`** | [planning/SKILL.md](planning/SKILL.md) | Local file path retained for repo-specific planning context when needed |
-| Build | **`build`** | [incremental-implementation/SKILL.md](incremental-implementation/SKILL.md) | Implement in thin, testable slices |
-| Verify | **`test`** | [test-driven-development/SKILL.md](test-driven-development/SKILL.md) | Prove behavior with tests instead of assumptions |
-| Review | **`review`** | [code-review-and-quality/SKILL.md](code-review-and-quality/SKILL.md) | Review across correctness, readability, architecture, security, and performance |
-| Ship | **`ship`** | [git-workflow-and-versioning/SKILL.md](git-workflow-and-versioning/SKILL.md) | Keep work on short-lived branches with atomic commits |
-| Discovery | **`using-agent-skills`** | [using-agent-skills/SKILL.md](using-agent-skills/SKILL.md) | Route work to the right lifecycle skill, then add blog-specific augmentations |
+| Define | `/spec` | `spec-driven-development` | `github-issues-workflow` for tracked work |
+| Plan | `/plan` | `planning-and-task-breakdown` | — |
+| Build | `/build` | `incremental-implementation` | `jekyll-development`, `economist-theme`, or `editorial` |
+| Verify | `/test` | `test-driven-development` | `jekyll-qa` |
+| Review | `/review` | `code-review-and-quality` | `code-review` |
+| Ship | `/ship` | `git-workflow-and-versioning` | `git-operations` |
+| Discovery | — | — | `using-agent-skills` |
 
-## Blog Augmentations
+The local `/test` and `/review` wrappers record the exact content tested and
+reviewed for the lifecycle push gate. Invoke those wrappers, not only the
+upstream guide, before pushing.
 
-These skills remain valuable because they encode repo-specific workflows, constraints, and quality gates for running the publication safely:
+## Blog Skills
 
-| Domain | Skill | File | Use for |
-|---|---|---|---|
-| Issue workflow | **GitHub Issues Workflow** | [github-issues-workflow/SKILL.md](github-issues-workflow/SKILL.md) | Filing, triaging, labeling, and tracking work on oviney/blog |
-| Jekyll implementation | **Jekyll Development** | [jekyll-development/SKILL.md](jekyll-development/SKILL.md) | Dev server, Liquid, content/layout validation |
-| QA and deployment checks | **Jekyll QA** | [jekyll-qa/SKILL.md](jekyll-qa/SKILL.md) | Playwright, CI, accessibility, deployment verification |
-| Design system | **Economist Theme** | [economist-theme/SKILL.md](economist-theme/SKILL.md) | SCSS, layouts, responsive design, Economist-style UI |
-| Editorial workflow | **Editorial** | [editorial/SKILL.md](editorial/SKILL.md) | Posts, SEO, writing, and content standards |
-| Audience and UX discovery | **Audience Research** | [audience-research/SKILL.md](audience-research/SKILL.md) | Reader journey, navigation, scanability, and audience-fit research before implementation |
-| Repo review conventions | **Code Review** | [code-review/SKILL.md](code-review/SKILL.md) | Blog-specific review expectations layered onto the upstream review skill |
-| Repo git workflow | **Git Operations** | [git-operations/SKILL.md](git-operations/SKILL.md) | PR templates, issue linkage, and branch/PR conventions for this repo |
-| Cross-cutting repo work | **General** | [general/SKILL.md](general/SKILL.md) | Shared docs, refactors, and misc repo-wide changes |
-| Repo planning guardrails | **Planning** | [planning/SKILL.md](planning/SKILL.md) | Local file-count and scope-discipline rules for issue-driven work |
+| Domain | Skill | Use for |
+|---|---|---|
+| Skill routing | [using-agent-skills](using-agent-skills/SKILL.md) | Choosing the lifecycle phase, then the blog skill |
+| Issue workflow | [github-issues-workflow](github-issues-workflow/SKILL.md) | Filing, triaging, labeling, and tracking work |
+| Jekyll implementation | [jekyll-development](jekyll-development/SKILL.md) | Dev server, Liquid, content/layout validation |
+| QA and deployment checks | [jekyll-qa](jekyll-qa/SKILL.md) | Playwright, CI, accessibility, deployment verification |
+| Design system | [economist-theme](economist-theme/SKILL.md) | SCSS, layouts, responsive design |
+| Editorial workflow | [editorial](editorial/SKILL.md) | Posts, SEO, writing, and content standards |
+| Audience and UX discovery | [audience-research](audience-research/SKILL.md) | Reader journey and audience-fit research |
+| Repo review conventions | [code-review](code-review/SKILL.md) | Blog-specific review expectations |
+| Repo git workflow | [git-operations](git-operations/SKILL.md) | PR templates, issue linkage, branch conventions |
+| Cross-cutting repo work | [general](general/SKILL.md) | Shared docs, refactors, misc repo-wide changes |
 
 ## Command Layer
 
-If your runtime exposes slash commands or equivalent command shortcuts, map the
-user-facing workflow to this backbone as follows:
-
-- `/spec` → `spec` + `github-issues-workflow` when tracked repo work is needed
+- `/spec` → `spec-driven-development` + `github-issues-workflow`
 - `/plan` → `planning-and-task-breakdown`
-- `/build` → `build` + the relevant blog domain skill
-- `/test` → `test` + `jekyll-qa`
-- `/review` → `review` + repo review conventions
-- `/ship` → `ship` + `git-operations`
+- `/build` → `incremental-implementation` + the relevant blog skill
+- `/test` → local snapshot-recording wrapper + `test-driven-development` + `jekyll-qa`
+- `/review` → local snapshot-recording wrapper + `code-review-and-quality` + `code-review`
+- `/ship` → `git-workflow-and-versioning` + `git-operations`
 
-## Template
-
-To create a new local skill, copy [_template/SKILL.md](_template/SKILL.md) into a new subdirectory and fill in the front matter and sections.
+Add a new skill here only when it encodes something specific to this blog.
+Keep it short: a `SKILL.md` with `name` and `description` front matter.

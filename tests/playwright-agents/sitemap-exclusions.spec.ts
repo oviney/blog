@@ -4,8 +4,8 @@ import { test, expect } from '@playwright/test';
  * Sitemap exclusion regression tests (GH-1053 / BLOG-002)
  *
  * Internal utility surfaces — the observability dashboards and the internal
- * agent-persona pages — must not appear in the generated XML sitemap, and any
- * utility page that stays publicly reachable must be non-indexable. Editorial
+ * agent-persona pages — must not appear in the generated XML sitemap, and repo
+ * tooling must not be published at all (#1426). Editorial
  * content (posts, topic pages, core pages, pagination) must remain present.
  */
 
@@ -25,6 +25,26 @@ const INTERNAL_AGENT_PATHS = [
   '/agents/code-reviewer/',
   '/agents/security-auditor/',
   '/agents/test-engineer/',
+];
+
+// Repo tooling and agent context must never be copied into _site (#1426).
+// Jekyll copies files without front matter verbatim, so anything not listed
+// in _config.yml `exclude:` is publicly served.
+const INTERNAL_REPO_PATHS = [
+  '/dashboard/',
+  '/dashboard/agents.html',
+  '/CLAUDE.md',
+  '/AGENTS.md',
+  '/README.md',
+  '/decisions.md',
+  '/scripts/validate-posts.sh',
+  '/hooks/lifecycle-gate.js',
+  '/tasks/todo.md',
+  '/specs/extract-agent-framework.md',
+  '/references/security-checklist.md',
+  '/tests/scope-guard.sh',
+  '/playwright.config.ts',
+  '/content-remediation-queue.json',
 ];
 
 const RETAINED_SITEMAP_PATHS = [
@@ -71,14 +91,10 @@ test.describe('@seo @links Sitemap utility-page exclusions @REQ-CONTENT-01', () 
     }
   });
 
-  test('dashboard pages that stay reachable are non-indexable', async ({ page }) => {
-    for (const path of ['/dashboard/', '/dashboard/agents.html']) {
-      const response = await page.goto(path);
-      expect(response?.ok(), `${path} should still be reachable`).toBe(true);
-
-      const robots = page.locator('head meta[name="robots"]');
-      await expect(robots, `${path} should declare a robots meta`).toHaveCount(1);
-      expect((await robots.getAttribute('content'))?.toLowerCase()).toContain('noindex');
+  test('internal repo files are not served by the site (#1426)', async ({ request }) => {
+    for (const path of INTERNAL_REPO_PATHS) {
+      const response = await request.get(path);
+      expect(response.status(), `${path} must not be published`).toBe(404);
     }
   });
 });

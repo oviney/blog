@@ -9,8 +9,7 @@ body:
     attributes:
       value: |
         Use this form to report a bug that has escaped to production at **viney.ca**.
-        Submitting this issue triggers the defect-tracker workflow, which attributes the
-        escape to a commit and logs it for regression-test generation (Story C).
+        Include enough detail to reproduce it; the fix PR should add a regression test.
 
   - type: input
     id: affected_url

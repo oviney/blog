@@ -7,6 +7,7 @@ const contentSpecs = [
   'category-webp.spec.ts',
   'content-quality.spec.ts',
   'excerpt-source-regression.spec.ts',
+  'rubric-source-regression.spec.ts',
   'page-chrome-invariant.spec.ts',
   'search-escaping.spec.ts',
   'seo-jsonld.spec.ts',

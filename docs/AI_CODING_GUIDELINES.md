@@ -162,7 +162,6 @@ When encountering errors:
 ## Documentation
 
 When making significant changes:
-- Update `docs/CURRENT_STATE.md`
 - Update `CHANGELOG.md`
 - Add/update relevant convention docs
 - Include examples in documentation

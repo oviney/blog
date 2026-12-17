@@ -26,7 +26,6 @@ const PAGE_TYPES: { name: string; url: string }[] = [
   { name: 'category (security)', url: '/security/' },
   { name: 'article', url: '/2026/01/19/the-surprising-economics-of-test-automation-roi/' },
   { name: 'about', url: '/about/' },
-  { name: 'dashboard', url: '/dashboard/agents.html' },
   { name: 'search', url: '/search/' },
   { name: '404', url: '/404.html' },
 ];
