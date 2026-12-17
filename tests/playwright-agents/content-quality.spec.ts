@@ -5,8 +5,7 @@ test.use({ baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:4000' }
 /**
  * Gap D — content/markup-quality assertions on built HTML.
  *
- * See docs/agents/visual-audit-findings.md §3 "Gap D". The blocking specs
- * historically checked structure/role/byline but never the *content* of the
+ * The blocking specs checked structure/role/byline but not the *content* of the
  * built markup: teaser text, the newsletter allowlist,
  * or raw-PNG usage where a WebP sibling exists. These describe blocks
  * guard the already-fixed defects (#4/#5, #3-metadata, #16, #8) so they cannot

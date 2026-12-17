@@ -1,14 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * Viewport Overflow Regression Guard — closes Gap C of
- * docs/agents/visual-audit-findings.md ("No viewport-overflow assertion
- * anywhere").
+ * Viewport Overflow Regression Guard
  *
- * No existing spec compares document.documentElement.scrollWidth to
- * clientWidth, so any page that gains horizontal scroll on a phone (defects
- * #2, #6, and the live /dashboard/agents.html overflow, P3 #13) ships
- * undetected. This spec loads every page type at a 320x568 Mobile-Chrome
+ * Compare scrollWidth with clientWidth to catch horizontal scrolling on phones.
+ * This spec loads every page type at a 320x568 Mobile-Chrome
  * viewport and asserts the document never scrolls sideways, plus a 390px pass
  * over the chart-bearing posts named in the catalog.
  *

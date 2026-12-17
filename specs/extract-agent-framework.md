@@ -1,6 +1,8 @@
 # SPEC — Extract the agent framework from `oviney/blog`
 
-**Status:** ready to execute · **Decision:** [ADR-011](../decisions.md#adr-011-extract-the-agent-framework--the-classification-adr-008-asked-for)
+**Status:** Superseded by #1425
+
+**Decision:** [ADR-011](../decisions.md#adr-011-extract-the-agent-framework--the-classification-adr-008-asked-for)
 **Measured:** 2026-08-29 against `main` @ `fb1b195`
 
 This is the classification [ADR-008](../decisions.md#adr-008-publication-first-repository-boundary)

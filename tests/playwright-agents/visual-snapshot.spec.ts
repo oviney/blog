@@ -9,9 +9,8 @@ import { test, expect } from '@playwright/test';
  *
  * Coverage started at parity with the retired BackstopJS scenarios (home, blog
  * index, two posts, about) across the three Chromium viewports declared in
- * playwright.config.ts, and now closes Gap B from
- * docs/agents/visual-audit-findings.md by adding the previously-unbaselined page
- * types: the three category pages (/security/, /software-engineering/,
+ * playwright.config.ts. It now also covers the three category pages
+ * (/security/, /software-engineering/,
  * /test-automation/), /search/, and the 404 page (served at /404/). The
  * published:false /agents/* pages are intentionally excluded — they are not
  * built and therefore have no rendered URL to baseline.
@@ -63,8 +62,7 @@ const POST_CROSS_LINKS = ['.related-list', '.more-from-section'];
 //
 // Hiding the whole `.h26-news` block is what keeps the homepage baseline
 // decoupled from publication (#1186 / #1191). It trades away pixel coverage of
-// the lead's type scale, spacing, image aspect and colour — the same deliberate
-// trade the old hero made (SPEC.md §2). The structure is still covered:
+// the lead's type scale, spacing, image aspect and colour. Structure is still covered:
 // homepage.spec.ts asserts the lead's title, excerpt, CTA, meta and navigation,
 // and the rail's item count, links and archive link.
 //

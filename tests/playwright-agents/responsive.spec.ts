@@ -232,7 +232,7 @@ test.describe('@visual Category Listing Grid Width @REQ-VISUAL-01', () => {
 
 test.describe('@visual Gap E — Listing width matches design token @REQ-VISUAL-01', () => {
 
-  // Gap E (docs/agents/visual-audit-findings.md): Playwright ran at 320/768/1920
+  // Playwright ran at 320/768/1920
   // but never asserted a listing container's computed width against its intended
   // `max-width` design token, so dead width ceilings (the ~852px / ~556px
   // regressions in defects #1 and #3) passed unnoticed. The CSS was fixed by
