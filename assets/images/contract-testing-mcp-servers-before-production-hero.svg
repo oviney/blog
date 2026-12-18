@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <title>Contract Testing MCP Servers Before Production</title>
+  <desc>An MCP server bridges an AI agent on the left to two separate API provider surfaces on the right through a central contract-verification gate that checks schemas and blocks breaking drift before production.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="panelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E3120B"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1600" height="900" fill="url(#bgGrad)"/>
+
+  <!-- Economist Red Top Banner Bar -->
+  <rect x="0" y="0" width="1600" height="16" fill="#E3120B"/>
+
+  <!-- Subtle Network Grid Fabric -->
+  <g opacity="0.14" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 6">
+    <line x1="120" y1="150" x2="1480" y2="150"/>
+    <line x1="120" y1="350" x2="1480" y2="350"/>
+    <line x1="120" y1="550" x2="1480" y2="550"/>
+    <line x1="120" y1="750" x2="1480" y2="750"/>
+    <line x1="360" y1="80" x2="360" y2="820"/>
+    <line x1="800" y1="80" x2="800" y2="820"/>
+    <line x1="1240" y1="80" x2="1240" y2="820"/>
+  </g>
+
+  <!-- Flow Pipes: Agent -> MCP Bridge -> Verification Gate -> Two Provider Surfaces -->
+  <g fill="none" stroke-linecap="round">
+    <!-- Agent to MCP Bridge -->
+    <path d="M 300 450 L 430 450" stroke="#38BDF8" stroke-width="6"/>
+    <polygon points="432,450 412,438 412,462" fill="#38BDF8"/>
+
+    <!-- MCP Bridge to Gate (Top Verified Contract Lane) -->
+    <path d="M 650 385 C 715 385, 725 320, 775 320" stroke="#10B981" stroke-width="5"/>
+    <!-- MCP Bridge to Gate (Bottom Drifted Contract Lane) -->
+    <path d="M 650 515 C 715 515, 725 580, 775 580" stroke="#E3120B" stroke-width="5" stroke-dasharray="12 8"/>
+
+    <!-- Gate to Provider A (Allowed) -->
+    <path d="M 1065 320 L 1200 320" stroke="#10B981" stroke-width="5"/>
+    <polygon points="1202,320 1182,308 1182,332" fill="#10B981"/>
+
+    <!-- Gate to Provider B (Blocked before reaching provider) -->
+    <path d="M 1065 580 L 1130 580" stroke="#E3120B" stroke-width="5" stroke-dasharray="10 6"/>
+    <line x1="1136" y1="548" x2="1136" y2="612" stroke="#E3120B" stroke-width="6"/>
+    <path d="M 1152 580 L 1200 580" stroke="#64748B" stroke-width="3" stroke-dasharray="6 8" opacity="0.5"/>
+  </g>
+
+  <!-- Left: AI Agent Hexagon Core -->
+  <g transform="translate(205, 450)">
+    <polygon points="0,-105 91,-52 91,52 0,105 -91,52 -91,-52" fill="url(#panelGrad)" stroke="#38BDF8" stroke-width="4"/>
+    <polygon points="0,-66 57,-33 57,33 0,66 -57,33 -57,-33" fill="#0F172A" stroke="#38BDF8" stroke-width="2" opacity="0.8"/>
+    <circle cx="0" cy="0" r="22" fill="url(#blueGrad)"/>
+    <circle cx="0" cy="-66" r="6" fill="#38BDF8"/>
+    <circle cx="57" cy="33" r="6" fill="#38BDF8"/>
+    <circle cx="-57" cy="33" r="6" fill="#38BDF8"/>
+  </g>
+
+  <!-- Center-Left: MCP Server Bridge with Two Isolated Contract Lanes -->
+  <g transform="translate(435, 305)">
+    <rect x="0" y="0" width="215" height="290" rx="18" fill="url(#panelGrad)" stroke="#94A3B8" stroke-width="3.5"/>
+    <rect x="0" y="0" width="215" height="36" rx="18" fill="#334155"/>
+    <rect x="0" y="20" width="215" height="16" fill="#334155"/>
+    <circle cx="24" cy="18" r="5" fill="#E3120B"/>
+    <circle cx="42" cy="18" r="5" fill="#FBBF24"/>
+    <circle cx="60" cy="18" r="5" fill="#10B981"/>
+
+    <!-- Top Isolated Mock Box -->
+    <rect x="24" y="58" width="167" height="86" rx="10" fill="#0F172A" stroke="#10B981" stroke-width="2.5"/>
+    <rect x="40" y="76" width="84" height="10" rx="5" fill="#10B981"/>
+    <rect x="40" y="96" width="132" height="8" rx="4" fill="#475569"/>
+    <rect x="40" y="114" width="104" height="8" rx="4" fill="#334155"/>
+
+    <!-- Bottom Isolated Mock Box -->
+    <rect x="24" y="168" width="167" height="86" rx="10" fill="#0F172A" stroke="#E3120B" stroke-width="2.5"/>
+    <rect x="40" y="186" width="84" height="10" rx="5" fill="#E3120B"/>
+    <rect x="40" y="206" width="132" height="8" rx="4" fill="#475569"/>
+    <rect x="40" y="224" width="90" height="8" rx="4" fill="#7F1D1D"/>
+  </g>
+
+  <!-- Center-Right: Contract Verification & Deployment Gate -->
+  <g transform="translate(775, 185)">
+    <rect x="0" y="0" width="290" height="530" rx="20" fill="#0F172A" stroke="#E3120B" stroke-width="4"/>
+    <rect x="0" y="0" width="290" height="24" rx="12" fill="#E3120B"/>
+
+    <!-- Shield Emblem Top -->
+    <g transform="translate(145, 72)">
+      <path d="M 0 -30 L 28 -18 L 28 8 C 28 24, 14 34, 0 40 C -14 34, -28 24, -28 8 L -28 -18 Z" fill="#1E293B" stroke="#38BDF8" stroke-width="3"/>
+      <path d="M -10 4 L -2 12 L 13 -5" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Row 1: Verified Contract & Matching Schema -->
+    <g transform="translate(26, 130)">
+      <rect x="0" y="0" width="238" height="110" rx="12" fill="#1E293B" stroke="#10B981" stroke-width="2.5"/>
+      <circle cx="42" cy="55" r="22" fill="url(#greenGrad)"/>
+      <path d="M 32 55 L 39 62 L 53 47" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="82" y="30" width="128" height="12" rx="6" fill="#E2E8F0"/>
+      <rect x="82" y="52" width="96" height="10" rx="5" fill="#10B981"/>
+      <rect x="82" y="72" width="114" height="8" rx="4" fill="#475569"/>
+    </g>
+
+    <!-- Row 2: Caught Schema Drift -->
+    <g transform="translate(26, 266)">
+      <rect x="0" y="0" width="238" height="110" rx="12" fill="#1E293B" stroke="#E3120B" stroke-width="2.5"/>
+      <circle cx="42" cy="55" r="22" fill="url(#redGrad)"/>
+      <path d="M 33 46 L 51 64 M 51 46 L 33 64" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+      <rect x="82" y="30" width="128" height="12" rx="6" fill="#E2E8F0"/>
+      <rect x="82" y="52" width="88" height="10" rx="5" fill="#E3120B"/>
+      <rect x="82" y="72" width="114" height="8" rx="4" fill="#475569"/>
+    </g>
+
+    <!-- Row 3: Verification Matrix Grid (3x2 Status Cells) -->
+    <g transform="translate(26, 404)">
+      <rect x="0" y="0" width="238" height="96" rx="12" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+      <rect x="20" y="20" width="54" height="22" rx="5" fill="#10B981"/>
+      <rect x="92" y="20" width="54" height="22" rx="5" fill="#10B981"/>
+      <rect x="164" y="20" width="54" height="22" rx="5" fill="#38BDF8"/>
+      <rect x="20" y="54" width="54" height="22" rx="5" fill="#10B981"/>
+      <rect x="92" y="54" width="54" height="22" rx="5" fill="#E3120B"/>
+      <rect x="164" y="54" width="54" height="22" rx="5" fill="url(#amberGrad)"/>
+    </g>
+  </g>
+
+  <!-- Right Side: Split Provider Surfaces -->
+  <!-- Provider Surface A (Healthy / Compatible) -->
+  <g transform="translate(1205, 225)">
+    <rect x="0" y="0" width="265" height="190" rx="16" fill="url(#panelGrad)" stroke="#10B981" stroke-width="3.5"/>
+    <rect x="0" y="0" width="265" height="32" rx="16" fill="#065F46"/>
+    <rect x="0" y="18" width="265" height="14" fill="#065F46"/>
+    <g transform="translate(56, 112)">
+      <polygon points="0,-38 33,-19 33,19 0,38 -33,19 -33,-19" fill="#0F172A" stroke="#10B981" stroke-width="3"/>
+      <path d="M -11 0 L -3 9 L 13 -9" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <rect x="112" y="76" width="124" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="112" y="102" width="98" height="10" rx="5" fill="#10B981"/>
+    <rect x="112" y="124" width="112" height="10" rx="5" fill="#475569"/>
+    <rect x="112" y="146" width="76" height="10" rx="5" fill="#334155"/>
+  </g>
+
+  <!-- Provider Surface B (Breaking Drift Stopped) -->
+  <g transform="translate(1205, 485)">
+    <rect x="0" y="0" width="265" height="190" rx="16" fill="url(#panelGrad)" stroke="#E3120B" stroke-width="3.5"/>
+    <rect x="0" y="0" width="265" height="32" rx="16" fill="#7F1D1D"/>
+    <rect x="0" y="18" width="265" height="14" fill="#7F1D1D"/>
+    <g transform="translate(56, 112)">
+      <polygon points="0,-38 33,-19 33,19 0,38 -33,19 -33,-19" fill="#0F172A" stroke="#E3120B" stroke-width="3"/>
+      <path d="M -10 -10 L 10 10 M 10 -10 L -10 10" fill="none" stroke="#E3120B" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <rect x="112" y="76" width="124" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="112" y="102" width="90" height="10" rx="5" fill="#E3120B"/>
+    <rect x="112" y="124" width="112" height="10" rx="5" fill="#475569"/>
+    <rect x="112" y="146" width="68" height="10" rx="5" fill="#7F1D1D"/>
+  </g>
+
+  <!-- Subtle Bottom Accent Rule -->
+  <rect x="120" y="828" width="1360" height="4" rx="2" fill="#334155"/>
+  <rect x="120" y="828" width="280" height="4" rx="2" fill="#E3120B"/>
+</svg>
