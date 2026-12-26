@@ -75,16 +75,7 @@ After reviewing the failures, I added a second scoring pass that stripped a sing
 
 ![Economist-style dumbbell chart showing strict local model pass rates versus pass rates after removing one formatting wrapper: Gemma 4 jumps from 42.0% to 98.3% (+169 passes), Cascade-3 from 47.0% to 90.0% (+129), Qwen4 repeat from 55.3% to 88.0% (+98), and Qwen4 first run from 57.7% to 89.3% (+95), while Muse Glimmer (98.3%) and Nemotron Lightning (91.7%) stay unchanged.](/assets/charts/local-ai-engineering-costs.svg)
 
-| Local model | Strict | After wrapper removal | Additional passes |
-|---|---:|---:|---:|
-| Muse Glimmer | 98.3% | 98.3% | 0 |
-| Nemotron Lightning | 91.7% | 91.7% | 0 |
-| Qwen4, first run | 57.7% | 89.3% | 95 |
-| Qwen4, repeat | 55.3% | 88.0% | 98 |
-| Nemotron Cascade-3 | 47.0% | 90.0% | 129 |
-| Gemma 4 | 42.0% | 98.3% | 169 |
-
-Both columns belong on the ledger. If a downstream system strictly requires raw JSON, Gemma broke that contract 169 times on otherwise sound answers. If I own the receiving system, I can choose to strip that wrapper while still enforcing every schema and semantic check inside it.
+Both scores belong on the ledger. If a downstream system strictly requires raw JSON, Gemma broke that contract 169 times on otherwise sound answers. If I own the receiving system, I can choose to strip that wrapper while still enforcing every schema and semantic check inside it.
 
 Because I designed that rule after seeing the failures, I would not trust it in production until it is frozen and tested on unseen responses—including malformed payloads that must still be rejected.
 
