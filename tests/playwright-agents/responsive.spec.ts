@@ -240,13 +240,13 @@ test.describe('@visual Gap E — Listing width matches design token @REQ-VISUAL-
   // unlock + `max-width: 1040px` on the wrappers). These assertions lock that
   // contract so the token can never silently drift again.
   //
-  // `.topic-page` (category pages) and `.econ-topic-page` (/blog/) both declare
-  // `max-width: 1040px`. At a 1920px viewport the centered wrapper's boundingBox
-  // width must land within a tolerance band around that token — tight enough to
-  // catch the crushed-column regressions, loose enough to absorb sub-pixel
-  // rounding and any wrapper padding.
-  const WIDTH_TOKEN = 1040;
-  const WIDTH_TOLERANCE = 50; // accept [990, 1090]
+  // `.topic-page` (category pages), `.econ-topic-page` (/blog/), and `.home-2026`
+  // all declare `max-width: 1200px` ($grid-max-width). At a 1920px viewport the
+  // centered wrapper's boundingBox width must land within a tolerance band
+  // around that token — tight enough to catch crushed-column regressions, loose
+  // enough to absorb sub-pixel rounding and any wrapper padding.
+  const WIDTH_TOKEN = 1200;
+  const WIDTH_TOLERANCE = 50; // accept [1150, 1250]
 
   // Wrapper and card selectors are per-page rather than one shared family list.
   // That is the whole lesson of #1260: the homepage redesign named its wrapper
@@ -301,63 +301,31 @@ test.describe('@visual Gap E — Listing width matches design token @REQ-VISUAL-
 
 });
 
-test.describe('@visual Gap F — Masthead and nav sit on the page axis @REQ-VISUAL-01', () => {
+test.describe('@visual Gap F — Masthead, nav, and grid share unified Economist axis @REQ-VISUAL-01', () => {
 
-  // Gap E asserts a listing wrapper is ~1040px wide. Nothing asserted that the
-  // masthead sits on the same axis as that wrapper, and the two were never
-  // connected in CSS: `.site-title` and `.site-nav ul` carried their own
-  // hardcoded `max-width: 900px`. So the masthead lined up with the content
-  // column on exactly one page type (`/about/`) and was off by between -83px
-  // and +94px everywhere else.
-  //
-  // #1260 made that visible on `/` — it widened the home page to 1040px but
-  // could not move the masthead, because `_sass/economist-theme.scss` was out
-  // of scope for that cycle. It then re-seeded the visual baselines, which
-  // recorded the misalignment as expected. A pixel gate cannot flag a
-  // regression it has been taught to expect, which is why this has to be a
-  // geometric assertion rather than a screenshot.
-  //
-  // REVISED 2026-09-18, on the owner's decision. The contract above held the
-  // masthead on the *content* grid, so on a wide viewport the top two bands were
-  // mostly empty: at 1440px the logo started 232px in, with nothing to its right
-  // for the remaining 1000px. The reference the owner works from runs two axes —
-  // masthead and section nav on the page gutter, the reading column centred and
-  // narrower — and that is now the contract here.
-  //
-  // What is unchanged: the content wrappers. They still sit on the 1040px grid,
-  // and the assertions below still hold them there. Only the site furniture moved.
-  const GRID_MAX_WIDTH = 1040; // $grid-max-width
+  // Unified single-axis Economist editorial grid (`$grid-max-width: 1200px`,
+  // spec: specs/economist-listing-ui-redesign.md). Masthead logo, primary nav
+  // first link, and full-grid content wrappers all share the exact same left
+  // text axis across 1024px, 1440px, and 1920px. Narrower reading measures
+  // (`/about/` at 900px, posts at 750px) sit deliberately inset inside it.
+  const GRID_MAX_WIDTH = 1200; // $grid-max-width
   const GRID_GUTTER = 32;      // $spacing-lg at the site's 16px root
-  const TOLERANCE = 1;         // sub-pixel rounding only
+  const TOLERANCE = 2;         // sub-pixel / scrollbar rounding tolerance
 
-  // Where the content grid's text edge falls at a given viewport. Computed
-  // rather than hardcoded: asserting a literal `232` would pass at 1440px and be
-  // silently meaningless at every other width.
+  // Where the unified editorial grid's left text edge falls at a given viewport.
   const gridTextLeft = (viewportWidth: number) =>
     Math.max(0, (viewportWidth - GRID_MAX_WIDTH) / 2) + GRID_GUTTER;
 
-  // Where the site furniture sits: one gutter from the page edge, at every width
-  // above the nav breakpoint. Unlike the content axis this does not move with the
-  // viewport, which is the whole point of the change.
-  const pageAxisLeft = GRID_GUTTER;
-
-  // The grid only binds above the 767px nav breakpoint; below it the masthead
-  // keeps the narrow `$spacing-md` gutter and this contract does not apply.
-  // 1024 is deliberate: below the grid's own width, so `gridTextLeft` clamps to
-  // a bare gutter. It proves the assertion is computed rather than a 1440px
-  // coincidence, and covers the band where the wrappers are fluid.
   const gridViewports = [
     { width: 1024, height: 768 },
     { width: 1440, height: 900 },
     { width: 1920, height: 1080 },
   ];
 
-  // `onGrid: true` means the page's content column is the grid itself, so its
-  // text must share the masthead's axis. `false` means the page deliberately
-  // narrows its reading measure inside the grid — `/about/` at 900px and posts
-  // at 750px ($content-max-width) — and is expected to be inset. Those pages
-  // still assert the masthead, because the masthead belongs to the site rather
-  // than to the article.
+  // `onGrid: true` means the page's content column is the 1200px grid itself,
+  // sharing the masthead's exact left axis. `false` means the page deliberately
+  // narrows its reading measure inside the grid (`/about/` at 900px, posts at
+  // 750px).
   const pages = [
     { path: '/', name: 'Homepage', wrapper: '.home-2026', onGrid: true },
     { path: '/blog/', name: 'Blog index', wrapper: '.econ-topic-page', onGrid: true },
@@ -377,43 +345,28 @@ test.describe('@visual Gap F — Masthead and nav sit on the page axis @REQ-VISU
 
   for (const viewport of gridViewports) {
     for (const { path, name, wrapper, onGrid } of pages) {
-      test(`${name} (${path}) masthead is on the page axis at ${viewport.width}px`, async ({ page }) => {
+      test(`${name} (${path}) masthead and nav align with editorial grid at ${viewport.width}px`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await page.goto(path);
         await page.waitForLoadState('networkidle');
 
         const expected = gridTextLeft(viewport.width);
 
-        // The masthead's red logo block is an inline-block anchor flush with
-        // the title's content box, so its own left edge is the visible axis.
-        // It belongs to the site, so it sits on the page axis, not the grid.
+        // Masthead red logo badge left edge sits on the unified grid axis.
         const logo = page.locator('.site-title a').first();
         await expect(logo).toBeVisible();
         const logoLeft = (await logo.boundingBox())!.x;
         expect(
-          Math.abs(logoLeft - pageAxisLeft),
-          `masthead at ${logoLeft}px, page axis at ${pageAxisLeft}px`,
+          Math.abs(logoLeft - expected),
+          `masthead at ${logoLeft}px, expected grid axis at ${expected}px`,
         ).toBeLessThanOrEqual(TOLERANCE);
 
-        // The nav's first link shares the masthead's axis. It is the link's
-        // *text* edge that has to land there, not the list box: the list and the
-        // link split the gutter between them and the split changes at 1024px, so
-        // checking the `ul` would pass while the visible nav sat inboard.
+        // First nav link text edge shares the exact same unified grid axis.
         const navLinkLeft = await textLeft('.site-nav ul li a')(page);
         expect(
-          Math.abs(navLinkLeft - pageAxisLeft),
-          `first nav link at ${navLinkLeft}px, page axis at ${pageAxisLeft}px`,
+          Math.abs(navLinkLeft - expected),
+          `first nav link at ${navLinkLeft}px, expected grid axis at ${expected}px`,
         ).toBeLessThanOrEqual(TOLERANCE);
-
-        // Furniture and content are now two axes, and on a viewport wider than
-        // the grid they must actually differ — otherwise this suite would keep
-        // passing if the masthead drifted back onto the content column.
-        if (viewport.width > GRID_MAX_WIDTH) {
-          expect(
-            expected,
-            'content grid and page axis should be distinct above 1040px',
-          ).toBeGreaterThan(pageAxisLeft);
-        }
 
         const contentLeft = await textLeft(wrapper)(page);
         if (onGrid) {
@@ -422,9 +375,6 @@ test.describe('@visual Gap F — Masthead and nav sit on the page axis @REQ-VISU
             `${wrapper} text at ${contentLeft}px, grid at ${expected}px`,
           ).toBeLessThanOrEqual(TOLERANCE);
         } else {
-          // Inset by design. Assert it really is inset rather than skipping:
-          // a narrow measure that drifted *outboard* of the grid would be a
-          // regression this branch would otherwise wave through.
           expect(
             contentLeft,
             `${wrapper} should be inset from the grid, not outboard of it`,
@@ -433,6 +383,77 @@ test.describe('@visual Gap F — Masthead and nav sit on the page axis @REQ-VISU
       });
     }
   }
+
+});
+
+test.describe('@visual Economist Listing Layout & Defect Regressions @REQ-VISUAL-01', () => {
+
+  test('Desktop /blog/ renders 2-column horizontal media-right cards cleanly separated from header', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/blog/');
+    await page.waitForLoadState('networkidle');
+
+    const cards = page.locator('.topic-card');
+    expect(await cards.count()).toBeGreaterThanOrEqual(2);
+
+    const card0 = await cards.nth(0).boundingBox();
+    const card1 = await cards.nth(1).boundingBox();
+    expect(card0).not.toBeNull();
+    expect(card1).not.toBeNull();
+
+    // Two-column row: first two cards share the same top Y and sit side by side.
+    expect(Math.abs(card0!.y - card1!.y)).toBeLessThanOrEqual(4);
+    expect(card1!.x).toBeGreaterThan(card0!.x + card0!.width);
+
+    // Media-right card anatomy: thumbnail sits to the right of text column.
+    const contentBox = await cards.nth(0).locator('.topic-card-content').boundingBox();
+    const imageBox = await cards.nth(0).locator('.topic-card-image').boundingBox();
+    expect(contentBox).not.toBeNull();
+    expect(imageBox).not.toBeNull();
+    expect(imageBox!.x).toBeGreaterThan(contentBox!.x);
+
+    // No leaked red bottom border under card thumbnail link.
+    const imgBorderBottom = await cards.nth(0).locator('.topic-card-image').evaluate(
+      (el) => window.getComputedStyle(el).borderBottomStyle,
+    );
+    expect(imgBorderBottom).toBe('none');
+
+    // Topic browse nav stays clearly separated from the first card image.
+    const browseBox = await page.locator('.econ-topic-browse').boundingBox();
+    expect(browseBox).not.toBeNull();
+    expect(imageBox!.y - (browseBox!.y + browseBox!.height)).toBeGreaterThanOrEqual(16);
+
+    // Metadata separator renders between items, never before the first item.
+    const firstMetaBefore = await cards.nth(0).locator('.topic-meta-item').first().evaluate(
+      (el) => window.getComputedStyle(el, '::before').content,
+    );
+    expect(firstMetaBefore).toBe('none');
+
+    // No truncated excerpt renders four consecutive dots ("....").
+    const excerpts = await page.locator('.topic-card-excerpt').allTextContents();
+    for (const text of excerpts) {
+      expect(text).not.toContain('....');
+    }
+  });
+
+  test('Mobile /blog/ stacks cards media-top with unclipped masthead', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/blog/');
+    await page.waitForLoadState('networkidle');
+
+    const logoBox = await page.locator('.site-title a').first().boundingBox();
+    expect(logoBox).not.toBeNull();
+    expect(logoBox!.y).toBeGreaterThanOrEqual(4);
+
+    const firstCard = page.locator('.topic-card').first();
+    const contentBox = await firstCard.locator('.topic-card-content').boundingBox();
+    const imageBox = await firstCard.locator('.topic-card-image').boundingBox();
+    expect(contentBox).not.toBeNull();
+    expect(imageBox).not.toBeNull();
+
+    // Media-top stacking on mobile: thumbnail renders above the text block.
+    expect(imageBox!.y + imageBox!.height).toBeLessThanOrEqual(contentBox!.y + 2);
+  });
 
 });
 

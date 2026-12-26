@@ -19,6 +19,30 @@
               "From the Blog" grid) so the document outline stays valid.
 {% endcomment %}{% assign card_post = include.post %}{% assign card_heading = include.heading | default: 'h2' %}
 <article class="topic-card">
+  <div class="topic-card-content">
+    {% if card_post.categories %}
+    <div class="topic-category">{{ card_post.categories | first }}</div>
+    {% endif %}
+
+    <{{ card_heading }} class="topic-card-title">
+      <a href="{{ card_post.url | relative_url }}">{{ card_post.title }}</a>
+    </{{ card_heading }}>
+
+    {% assign raw_excerpt = card_post.description | default: card_post.excerpt | strip_html | normalize_whitespace | truncatewords: 22, "…" %}
+    {% assign clean_excerpt = raw_excerpt | replace: ".…", "…" | replace: ",…", "…" | replace: ";…", "…" | replace: ":…", "…" %}
+    <p class="topic-card-excerpt">{{ clean_excerpt }}</p>
+
+    <div class="topic-card-footer">
+      {% include byline.html author=card_post.author container_class="topic-card-author" text_class="topic-card-author-name" %}
+
+      <div class="topic-card-meta">
+        <span class="topic-meta-item">{{ card_post.date | date: "%B %-d, %Y" }}</span>
+        {% assign words = card_post.content | number_of_words %}
+        <span class="topic-meta-item">{{ words | divided_by: 200 | plus: 1 }} min read</span>
+      </div>
+    </div>
+  </div>
+
   {% if card_post.image %}
   <a href="{{ card_post.url | relative_url }}" class="topic-card-image">
     {% include responsive-image.html src=card_post.image alt=card_post.title loading="lazy" %}
@@ -35,24 +59,4 @@
     </div>
   </a>
   {% endif %}
-
-  <div class="topic-card-content">
-    {% if card_post.categories %}
-    <div class="topic-category">{{ card_post.categories | first }}</div>
-    {% endif %}
-
-    <{{ card_heading }} class="topic-card-title">
-      <a href="{{ card_post.url | relative_url }}">{{ card_post.title }}</a>
-    </{{ card_heading }}>
-
-    <p class="topic-card-excerpt">{{ card_post.description | default: card_post.excerpt | strip_html | truncatewords: 20 }}</p>
-
-    {% include byline.html author=card_post.author container_class="topic-card-author" text_class="topic-card-author-name" %}
-
-    <div class="topic-card-meta">
-      <span class="topic-meta-item">{{ card_post.date | date: "%B %-d, %Y" }}</span>
-      {% assign words = card_post.content | number_of_words %}
-      <span class="topic-meta-item">{{ words | divided_by: 200 | plus: 1 }} min read</span>
-    </div>
-  </div>
 </article>
