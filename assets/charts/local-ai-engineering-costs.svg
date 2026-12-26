@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="chartTitle chartDesc">
   <title id="chartTitle">Same answers, different parser: local model pass rates before and after wrapper removal</title>
-  <desc id="chartDesc">Horizontal Economist-style dumbbell chart comparing strict pass rates against pass rates after removing a single enclosing formatting wrapper across 300 responses per local model run. Muse Glimmer stays at 98.3% (+0) and Nemotron Lightning stays at 91.7% (+0), while Qwen4 first run jumps from 57.7% to 89.3% (+95), Qwen4 repeat from 55.3% to 88.0% (+98), Nemotron Cascade-3 from 47.0% to 90.0% (+129), and Google Gemma 4 31B from 42.0% to 98.3% (+169).</desc>
+  <desc id="chartDesc">Horizontal Economist-style dumbbell chart comparing strict pass rates against pass rates after removing a single enclosing formatting wrapper across 300 responses per local model run. Muse Glimmer stays at 98.3% (0) and Nemotron Lightning stays at 91.7% (0), while Qwen4 first run jumps from 57.7% to 89.3% (+95), Qwen4 repeat from 55.3% to 88.0% (+98), Nemotron Cascade-3 (IQ4_NL) from 47.0% to 90.0% (+129), and Google Gemma 4 31B from 42.0% to 98.3% (+169).</desc>
 
   <!-- Economist off-white background -->
   <rect width="1200" height="720" fill="#f3efe4"/>
@@ -22,11 +22,12 @@
     <text x="212" y="159">After wrapper removal</text>
 
     <line x1="406" y1="154" x2="438" y2="154" stroke="#e3120b" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+    <line x1="406" y1="154" x2="438" y2="154" stroke="#e3120b" stroke-width="2"/>
     <text x="448" y="159" fill="#6b675f" font-weight="500">Recovered passes (right column)</text>
   </g>
 
   <!-- Column Header for Delta -->
-  <text x="1164" y="198" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.04em" fill="#6b675f">ADDED PASSES</text>
+  <text x="1164" y="198" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.04em" fill="#6b675f">RECOVERED PASSES</text>
 
   <!-- Vertical Gridlines (0% to 100%, x = 340 + pct * 6.2) -->
   <g stroke="#d8d1c3" stroke-width="1.5">
@@ -77,7 +78,8 @@
     <line x1="340" y1="314" x2="908.5" y2="314" stroke="#0b2b46" stroke-width="2" opacity="0.22"/>
     <circle cx="908.5" cy="314" r="10" fill="#0b2b46"/>
     <circle cx="908.5" cy="314" r="4.5" fill="#e3120b"/>
-    <text x="926" y="319" font-size="15" font-weight="700" fill="#0b2b46">91.7%</text>
+    <rect x="838" y="303" width="56" height="22" fill="#f3efe4"/>
+    <text x="891" y="319" text-anchor="end" font-size="15" font-weight="700" fill="#0b2b46">91.7%</text>
     <text x="1164" y="319" text-anchor="end" font-size="15" font-weight="600" fill="#6b675f">0</text>
   </g>
 
@@ -85,36 +87,41 @@
   <g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
     <text x="36" y="390" font-size="17" font-weight="600" fill="#1f1f1f">Qwen4 35B A3B (first run)</text>
     <line x1="697.7" y1="384" x2="893.7" y2="384" stroke="#e3120b" stroke-width="8" stroke-linecap="round" opacity="0.32"/>
-    <line x1="697.7" y1="384" x2="883" y2="384" stroke="#e3120b" stroke-width="3"/>
+    <line x1="697.7" y1="384" x2="893.7" y2="384" stroke="#e3120b" stroke-width="3"/>
     <circle cx="697.7" cy="384" r="9" fill="#0b2b46"/>
     <circle cx="893.7" cy="384" r="10" fill="#e3120b"/>
+    <rect x="630" y="373" width="54" height="22" fill="#f3efe4"/>
     <text x="681" y="389" text-anchor="end" font-size="15" font-weight="600" fill="#0b2b46">57.7%</text>
-    <text x="911" y="389" font-size="15" font-weight="700" fill="#e3120b">89.3%</text>
-    <text x="1164" y="389" text-anchor="end" font-size="16" font-weight="700" fill="#e3120b">+95</text>
+    <rect x="908" y="373" width="54" height="22" fill="#f3efe4"/>
+    <text x="911" y="389" font-size="15" font-weight="700" fill="#c41009">89.3%</text>
+    <text x="1164" y="389" text-anchor="end" font-size="16" font-weight="700" fill="#c41009">+95</text>
   </g>
 
   <!-- Row 4: Qwen4 35B A3B, repeat (55.3% -> 88.0%, +98) -->
   <g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
     <text x="36" y="460" font-size="17" font-weight="600" fill="#1f1f1f">Qwen4 35B A3B (repeat)</text>
     <line x1="682.9" y1="454" x2="885.6" y2="454" stroke="#e3120b" stroke-width="8" stroke-linecap="round" opacity="0.32"/>
-    <line x1="682.9" y1="454" x2="875" y2="454" stroke="#e3120b" stroke-width="3"/>
+    <line x1="682.9" y1="454" x2="885.6" y2="454" stroke="#e3120b" stroke-width="3"/>
     <circle cx="682.9" cy="454" r="9" fill="#0b2b46"/>
     <circle cx="885.6" cy="454" r="10" fill="#e3120b"/>
+    <rect x="615" y="443" width="54" height="22" fill="#f3efe4"/>
     <text x="666" y="459" text-anchor="end" font-size="15" font-weight="600" fill="#0b2b46">55.3%</text>
-    <text x="903" y="459" font-size="15" font-weight="700" fill="#e3120b">88.0%</text>
-    <text x="1164" y="459" text-anchor="end" font-size="16" font-weight="700" fill="#e3120b">+98</text>
+    <rect x="900" y="443" width="54" height="22" fill="#f3efe4"/>
+    <text x="903" y="459" font-size="15" font-weight="700" fill="#c41009">88.0%</text>
+    <text x="1164" y="459" text-anchor="end" font-size="16" font-weight="700" fill="#c41009">+98</text>
   </g>
 
-  <!-- Row 5: Nemotron Cascade-3 (47.0% -> 90.0%, +129) -->
+  <!-- Row 5: Nemotron Cascade-3 (IQ4_NL) (47.0% -> 90.0%, +129) -->
   <g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
-    <text x="36" y="530" font-size="17" font-weight="600" fill="#1f1f1f">Nemotron Cascade-3</text>
+    <text x="36" y="530" font-size="17" font-weight="600" fill="#1f1f1f">Nemotron Cascade-3 (IQ4_NL)</text>
     <line x1="631.4" y1="524" x2="898.0" y2="524" stroke="#e3120b" stroke-width="8" stroke-linecap="round" opacity="0.32"/>
-    <line x1="631.4" y1="524" x2="887" y2="524" stroke="#e3120b" stroke-width="3"/>
+    <line x1="631.4" y1="524" x2="898.0" y2="524" stroke="#e3120b" stroke-width="3"/>
     <circle cx="631.4" cy="524" r="9" fill="#0b2b46"/>
     <circle cx="898.0" cy="524" r="10" fill="#e3120b"/>
     <text x="615" y="529" text-anchor="end" font-size="15" font-weight="600" fill="#0b2b46">47.0%</text>
-    <text x="915" y="529" font-size="15" font-weight="700" fill="#e3120b">90.0%</text>
-    <text x="1164" y="529" text-anchor="end" font-size="16" font-weight="700" fill="#e3120b">+129</text>
+    <rect x="912" y="513" width="54" height="22" fill="#f3efe4"/>
+    <text x="915" y="529" font-size="15" font-weight="700" fill="#c41009">90.0%</text>
+    <text x="1164" y="529" text-anchor="end" font-size="16" font-weight="700" fill="#c41009">+129</text>
   </g>
 
   <!-- Row 6: Google Gemma 4 31B (42.0% -> 98.3%, +169) — highlighted row -->
@@ -122,16 +129,16 @@
     <rect x="28" y="564" width="1144" height="58" rx="4" fill="#e3120b" opacity="0.06"/>
     <text x="36" y="599" font-size="17" font-weight="700" fill="#121212">Google Gemma 4 31B</text>
     <line x1="600.4" y1="593" x2="949.5" y2="593" stroke="#e3120b" stroke-width="10" stroke-linecap="round" opacity="0.35"/>
-    <line x1="600.4" y1="593" x2="938" y2="593" stroke="#e3120b" stroke-width="3.5"/>
+    <line x1="600.4" y1="593" x2="949.5" y2="593" stroke="#e3120b" stroke-width="3.5"/>
     <circle cx="600.4" cy="593" r="9.5" fill="#0b2b46"/>
     <circle cx="949.5" cy="593" r="11" fill="#e3120b"/>
     <text x="583" y="598" text-anchor="end" font-size="15" font-weight="700" fill="#0b2b46">42.0%</text>
-    <text x="967" y="598" font-size="15" font-weight="700" fill="#e3120b">98.3%</text>
-    <text x="1164" y="598" text-anchor="end" font-size="17" font-weight="800" fill="#e3120b">+169</text>
+    <text x="967" y="598" font-size="15" font-weight="700" fill="#c41009">98.3%</text>
+    <text x="1164" y="598" text-anchor="end" font-size="17" font-weight="800" fill="#c41009">+169</text>
   </g>
 
   <!-- Source footer -->
   <line x1="36" y1="674" x2="1164" y2="674" stroke="#d8d1c3" stroke-width="1"/>
-  <text x="36" y="700" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" fill="#6b675f">Source: Author's Ollama evaluation on Apple M5 Max (1,800 responses across 60 scenarios; 300 per run).</text>
+  <text x="36" y="700" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" fill="#6b675f">Source: Author's Ollama 0.40.26 evaluation on Apple M5 Max (1,800 runs across 60 synthetic scenarios; 300 per model run).</text>
   <text x="1164" y="700" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#6b675f">viney.ca</text>
 </svg>
