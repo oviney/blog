@@ -68,3 +68,7 @@ In CI, a practical sequence looks like this:
 Contract tests are a targeted compatibility mechanism, not a substitute for the rest of a quality strategy. Passing contract verification does not prove that a multi-service workflow behaves correctly end to end, that a service holds up under production latency or load, or that business logic is sound across every edge case.
 
 The Monday version of this is checkable. Pick one service or MCP tool client that depends on an external or internal API. Write consumer contract tests for its critical interactions using type and shape matchers rather than brittle literals, wire `can-i-deploy` into the deployment check, and track over the next quarter how many breaking API drift incidents are caught in CI before reaching production.
+
+## References
+
+1. SmartBear, [Practice What You Pact: Catch Breaking API Changes Before Production in the SmartBear MCP](https://smartbear.com/blog/practice-what-you-pact-catch-breaking-api-changes-before-production-in-the-smartbear-mcp/), August 2026.
