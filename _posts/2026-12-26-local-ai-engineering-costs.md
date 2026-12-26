@@ -1,21 +1,21 @@
 ---
 layout: post
-title: "I tested five local AI models. A Markdown fence changed the business question."
+title: "I Tested Five Local AI Models. Formatting Hid 169 Passes."
 date: 2026-12-26
 author: "Ouray Viney"
-categories: ["Quality Engineering", "Software Engineering"]
-description: "Across 1,800 local Ollama runs, stripping one Markdown fence recovered 169 passes, showing why parser rules matter before spending more on AI."
-subtitle: "Stripping one Markdown code fence turned 169 local model failures into passes, reframing AI spend around cost per verified engineering outcome."
+categories: ["Quality Engineering"]
+description: "Across 1,800 local Ollama runs, removing one formatting wrapper recovered 169 passes, showing why output handling matters before spending more on AI."
+subtitle: "Removing one extra formatting wrapper turned 169 rejected local model answers into passes, reframing AI spend around cost per verified engineering outcome."
 slug: "local-ai-engineering-costs"
 tags: [quality-engineering, software-engineering, local-ai, llm-evaluation, test-automation]
 image: /assets/images/local-ai-engineering-costs-hero.svg
-image_alt: "Wrapped output blocks approach a strict red parser gate where outer fence wrappers are blocked while clean inner payloads pass through to a navy verification chamber."
+image_alt: "Wrapped output blocks approach a strict red parser gate where outer formatting wrappers are blocked while clean inner payloads pass through to a navy verification chamber."
 image_caption: "Parser rules can swing local model pass rates"
 ---
 
 Gemma 4 passed 126 of my 300 checks. Reviewing the failures turned up something a model leaderboard would have missed. I could get 295 passes out of the very same responses.
 
-I removed one enclosing Markdown code fence wherever it appeared and ran the grader again. No prompts changed. No model ran a second time. The extra 169 passes came from changing how my software handled the answers.
+I removed one enclosing formatting wrapper (the triple backticks models put around code blocks) wherever it appeared and ran the grader again. No prompts changed. No model ran a second time. The extra 169 passes came from changing how my software handled the answers.
 
 I started this experiment wondering how much of my engineering work I could move off commercial frontier models and run locally. I came away with a question I’d ask before approving more AI spend.
 
@@ -71,9 +71,9 @@ One record needs one page. Twenty-six records need two. The faulty implementatio
 
 My parser rejected the response before it checked either test. The prompt required a raw JSON array, and the first character was a backtick.
 
-After inspecting the failures, I added a second scoring pass. It removed a single enclosing code fence and submitted the contents to the original grader. It made no field edits, type conversions, or guesses about the intended answer.
+After inspecting the failures, I added a second scoring pass. It removed a single enclosing formatting wrapper and submitted the contents to the original grader. It made no field edits, type conversions, or guesses about the intended answer.
 
-| Local model | Strict | After fence removal | Additional passes |
+| Local model | Strict | After wrapper removal | Additional passes |
 |---|---:|---:|---:|
 | Muse Glimmer | 98.3% | 98.3% | 0 |
 | Nemotron Lightning | 91.7% | 91.7% | 0 |
