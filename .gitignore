@@ -50,7 +50,6 @@ board_decision.json
 board_report.md
 test_outputs/
 model_comparison_results.json
-content-review-results.json
 
 # Secrets
 .env
@@ -87,6 +86,3 @@ worktrees/
 # Claude Code session-scheduler lock (local-only; per-session state)
 .claude/scheduled_tasks.lock
 
-# Agent-PR rubric scorecards (scripts/eval-agent-pr.sh output; ephemeral,
-# regenerated per run in CI and locally — never committed)
-.agent-evals/

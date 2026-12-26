@@ -70,8 +70,6 @@ gh issue list --repo oviney/blog --state open --label P1
 gh issue list --repo oviney/blog --label "agent:creative-director"
 ```
 
-**See also:** [Flow Orchestrator Agent](../../../docs/agents/sprint-orchestrator.md) for backlog management and planning.
-
 ### 1. User Reports Bug (GitHub Issue)
 
 **When user asks to log/report a bug, ALWAYS provide the bug template first.**
