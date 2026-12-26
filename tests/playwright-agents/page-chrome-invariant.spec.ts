@@ -3,9 +3,7 @@ import { test, expect, request as playwrightRequest } from '@playwright/test';
 /**
  * Page-chrome invariant — @REQ-PAGE-CHROME
  *
- * A NON-screenshot companion to the pixel gate (visual-snapshot.spec.ts) that
- * closes the structural half of Gap B in docs/agents/visual-audit-findings.md:
- * "Whole page types are never loaded by any gate."
+ * Check page structure even on URLs without a screenshot baseline.
  *
  * Where the pixel gate baselines a fixed, enumerated list of URLs, this test
  * walks EVERY published page — every <loc> in the built sitemap.xml — and

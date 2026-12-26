@@ -1,6 +1,7 @@
 # Spec: GitHub Copilot Skills and Agents Workflow Redesign
 
-**Status:** Draft - awaiting approval  
+**Status:** Superseded by #1425
+
 **Date:** 2026-05-17  
 **Lifecycle phase:** SPECIFY
 

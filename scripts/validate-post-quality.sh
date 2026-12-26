@@ -337,7 +337,6 @@ for post in $POSTS; do
   # homepage hero subtitle when this field is present. Every post must
   # carry an Economist-style standfirst here: declarative, 20-28 words
   # target, soft cap 40 (warn), hard cap 60 (error). See issue #951
-  # and SPEC §6 (in tasks/archive/<sweep-date>-…/SPEC.md after merge)
   # for style guidance.
   # ------------------------------------------------------------------
   subtitle_val=$(fm_value "$post" "subtitle")

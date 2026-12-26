@@ -34,8 +34,7 @@ never diffed.
 
 **Pages with zero pixel coverage at all** (they exist in the build and are
 served): `/blog/page2/`–`/blog/page5/` (which do carry live theme markup),
-`/dashboard/index.html`, `/dashboard/agents.html`, the two `/review/*` preview
-pages, and 23 of the 25 posts.
+the two `/review/*` preview pages, and 23 of the 25 posts.
 
 **States with no coverage:** every `:hover`/`:focus`/`:active` rule (screenshots
 capture none), `/search/` with an actual query (results render client-side into
