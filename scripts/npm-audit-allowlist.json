@@ -1,4 +1,54 @@
 {
   "$comment": "Advisories consciously accepted by the 🔒 Security Audit gate. Every entry needs a reason and a reviewBy date; check-npm-audit.js fails once an entry expires or stops matching a live advisory, so exceptions cannot rot silently.",
-  "allow": []
+  "allow": [
+    {
+      "id": 1254456,
+      "package": "domutils",
+      "title": "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()",
+      "reason": "Transitive devDependency of pa11y-ci -> cheerio -> domutils (<=4.0.2). No non-breaking fix exists (npm audit fix --force downgrades pa11y-ci to 3.1.0, breaking CI accessibility gates). package.json declares zero runtime dependencies, so exposure is strictly confined to CI runs against our own static Jekyll pages, not untrusted external HTML.",
+      "reviewBy": "2027-01-26"
+    },
+    {
+      "id": 1254457,
+      "package": "domutils",
+      "title": "domutils: Deeply nested documents make find() and findAll() take quadratic time",
+      "reason": "Same transitive devDependency path as #1254456 (pa11y-ci -> cheerio -> domutils <=4.0.2) with no non-breaking fix. CI-only exposure against our own built Jekyll site.",
+      "reviewBy": "2027-01-26"
+    },
+    {
+      "id": 1254458,
+      "package": "domutils",
+      "title": "domutils: Deeply nested documents overflow the call stack during text extraction",
+      "reason": "Same transitive devDependency path as #1254456 (pa11y-ci -> cheerio -> domutils <=4.0.2) with no non-breaking fix. CI-only exposure against our own built Jekyll site.",
+      "reviewBy": "2027-01-26"
+    },
+    {
+      "id": 1254459,
+      "package": "domutils",
+      "title": "domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById()",
+      "reason": "Same transitive devDependency path as #1254456 (pa11y-ci -> cheerio -> domutils <=4.0.2) with no non-breaking fix. CI-only exposure against our own built Jekyll site.",
+      "reviewBy": "2027-01-26"
+    },
+    {
+      "id": 1254460,
+      "package": "domutils",
+      "title": "domutils: Comparing the positions of deeply nested nodes takes quadratic time",
+      "reason": "Same transitive devDependency path as #1254456 (pa11y-ci -> cheerio -> domutils <=4.0.2) with no non-breaking fix. CI-only exposure against our own built Jekyll site.",
+      "reviewBy": "2027-01-26"
+    },
+    {
+      "id": 1254538,
+      "package": "domutils",
+      "title": "domutils: Nested feed items multiply media objects in getFeed()",
+      "reason": "Same transitive devDependency path as #1254456 (pa11y-ci -> cheerio -> domutils <=4.0.2) with no non-breaking fix. CI-only exposure against our own built Jekyll site.",
+      "reviewBy": "2027-01-26"
+    },
+    {
+      "id": 1253787,
+      "package": "parse5",
+      "title": "parse5: denial of service through incorrect low-surrogate pairing",
+      "reason": "Transitive devDependency of pa11y-ci -> cheerio -> parse5 (7.0.0 - 8.1.0). No non-breaking fix exists (npm audit fix --force downgrades pa11y-ci to 3.1.0). package.json has zero runtime dependencies; exposure is confined to CI accessibility scans of our own static site.",
+      "reviewBy": "2027-01-26"
+    }
+  ]
 }
