@@ -9,11 +9,17 @@
 
 // Colors
 $economist-red: #E3120B;
+$economist-red-dark: #B20E09; // WCAG AA (6.19:1) on subtle light surfaces
+$ink-primary: #0D0D0D;        // Economist primary ink (19.5:1 on white)
+$ink-secondary: #333333;      // Economist secondary ink (12.6:1 on white)
 $text-primary: #1a1a1a;
 $text-secondary: #424242; // WCAG AAA compliant (10.5:1 contrast ratio) - darkened for pa11y compliance
 $text-tertiary: #595959; // WCAG AAA compliant (7:1 contrast ratio)
 $border-color: #E1E4E8;
+$border-hairline: #D9D9D9;    // Economist standard hairline divider
+$border-strong: #0D0D0D;      // Economist emphasized structural rule
 $background-light: #F8F8F8;
+$surface-subtle: #F2F2F2;     // Economist subtle surface
 $background-white: #ffffff;
 $color-success: #2e7d32; // WCAG AA compliant green for confirmation states (copy buttons, etc.)
 $print-black: #000000;   // Print-specific: black text on white paper
@@ -26,13 +32,11 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica N
 
 // Spacing
 $content-max-width: 750px;
-// The site grid. Listings and the home page fill it; the masthead and nav
-// anchor to it; narrower reading measures ($content-max-width on posts, the
-// 900px .main-content cap on plain pages) sit centred inside it. Before this
-// token existed, 1040 was written out in three unrelated selectors and the
-// masthead was on a fourth width entirely, so the "grid" was a coincidence
-// rather than a contract. Guarded by responsive.spec.ts "Gap F".
-$grid-max-width: 1040px;
+// Unified Economist editorial grid. Masthead, primary nav, listings, the home
+// page, and the footer all share this 1200px container axis; narrower reading
+// measures ($content-max-width on posts, the 900px .main-content cap on plain
+// pages) sit centred inside it. Guarded by responsive.spec.ts Gaps E & F.
+$grid-max-width: 1200px;
 $wide-max-width: 1200px;
 $spacing-xs: 0.5rem;
 $spacing-sm: 1rem;
@@ -82,14 +86,23 @@ body {
 
 .page-header {
   background-color: $background-white;
-  color: $text-primary;
-  // $spacing-sm, not $spacing-md: the masthead band was ~130px of mostly empty
-  // space above the nav rule. REQ-VISUAL-01 (two-axis, 2026-09-18) asks the
-  // header to sit close to the page edge and close to what follows it.
+  color: $ink-primary;
   padding: $spacing-sm 0;
-  border-bottom: 1px solid $border-color;
-  display: flex;
-  justify-content: flex-start;
+  border-bottom: 1px solid $border-hairline;
+
+  .page-header-inner {
+    max-width: $grid-max-width;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 $spacing-md;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    @media (min-width: 768px) {
+      padding: 0 $spacing-lg;
+    }
+  }
 
   .site-title {
     font-family: $font-serif;
@@ -97,103 +110,65 @@ body {
     font-weight: 400;
     margin: 0;
     padding: 0;
-    width: 100%;
-    // No $grid-max-width here. Under the old one-axis contract the masthead was
-    // centred inside the 1040px content grid, which left the whole right half of
-    // a wide viewport empty. The masthead belongs to the site, not to the
-    // article, so it now anchors to the page gutter and the content column keeps
-    // its own axis.
-    max-width: none;
     text-align: left;
-    // $spacing-lg above the breakpoint, because that is the gutter the 1040px
-    // wrappers use — it is what puts the logo flush with the content column.
-    // The base value below is left as it was: the mobile block further down
-    // this file zeroes `.site-title`'s padding and moves the gutter onto
-    // `.page-header`, so small screens never render this declaration and are
-    // untouched by the change.
-    padding-left: $spacing-md;
-
-    @media (min-width: 768px) {
-      padding-left: $spacing-lg;
-    }
 
     a {
       display: inline-block;
       background-color: $economist-red;
-      color: white;
+      color: $background-white;
       text-decoration: none;
-      padding: 6px 12px;
+      border-bottom: none;
+      padding: 8px 14px;
       letter-spacing: -0.01em;
-      line-height: 1.3;
-      max-width: 215px;
+      line-height: 1.18;
+      max-width: 200px;
       text-align: center;
-      font-size: 1.75rem;
+      font-size: 1.5rem;
     }
   }
 }
 
 .site-nav {
   background-color: $background-white;
-  border-bottom: 1px solid $border-color;
+  border-bottom: 1px solid $border-strong;
   padding: 0;
   font-family: $font-sans;
-  display: flex;
-  justify-content: flex-start;
 
   ul {
     list-style: none;
-    margin: 0;
+    margin: 0 auto;
     padding: 0 $spacing-md;
     display: flex;
-    // `wrap` dropped the RSS link onto a second line between the 768px nav
-    // breakpoint and the width where eight items stop fitting — roughly 768 to
-    // 900, which is where a tablet in landscape sits. Reproduced at 860px,
-    // 2026-09-18. `nowrap` with a scroll escape keeps the bar one line.
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     width: 100%;
-    // Same axis as the masthead above: the page gutter, not the content grid.
-    max-width: none;
+    max-width: $grid-max-width;
+    gap: $spacing-md;
 
-    // The first link's *text* must land on the same axis as the masthead,
-    // $spacing-lg from the page edge. That axis is this list's padding plus the
-    // link's own padding, so the two move together: below 1024px the links wear
-    // $spacing-sm sides (so all eight fit on one line at tablet widths without
-    // RSS falling off), and the list makes up the difference.
     @media (min-width: 768px) {
-      padding: 0 $spacing-sm;
+      padding: 0 $spacing-lg;
+      gap: 1.25rem;
     }
 
     @media (min-width: 1024px) {
-      padding: 0 $spacing-xs;
+      gap: $spacing-lg;
     }
 
     li {
       margin: 0;
-      
+
       a {
         display: block;
-        // Sides shrink below 1024px so the eight items stay on one line; the
-        // list's padding above compensates to hold the text axis at $spacing-lg.
-        // Vertical padding is untouched, so the 44px touch target still holds.
-        padding: $spacing-sm;
-        color: $text-primary;
+        padding: 0.875rem 0;
+        color: $ink-primary;
         text-decoration: none;
-        font-size: 0.9rem;
+        font-size: 0.9375rem;
         font-weight: 500;
-        // With the list set to `nowrap`, a label left free to break just moves
-        // the ragged second line inside the item instead of onto the bar:
-        // "Software Engineering" split in two at 860px. Keep each label whole
-        // and let the list scroll if the viewport cannot hold them.
         white-space: nowrap;
-
-        @media (min-width: 1024px) {
-          padding: $spacing-sm $spacing-md;
-        }
         border-bottom: 3px solid transparent;
-        transition: border-color 0.2s ease;
-        
+        transition: border-color 0.2s ease, color 0.2s ease;
+
         &:hover {
           border-bottom-color: $economist-red;
         }
@@ -280,12 +255,24 @@ body {
   }
 
   // For category/topic listing pages, escape the 900px article reading cap so
-  // the 3-column .topic-grid gets its intended ~1040px width (the wrappers
-  // supply their own max-width and side padding).
+  // the editorial grid fills $grid-max-width (1200px) and the newsletter CTA
+  // below it aligns cleanly with the listing content box rather than running
+  // full-bleed edge-to-edge.
   &:has(.topic-page),
   &:has(.econ-topic-page) {
     max-width: 100%;
     padding: 0;
+
+    > .newsletter-signup {
+      max-width: calc(#{$grid-max-width} - #{$spacing-lg} * 2);
+      margin-left: auto;
+      margin-right: auto;
+
+      @media (max-width: 768px) {
+        margin-left: $spacing-sm;
+        margin-right: $spacing-sm;
+      }
+    }
   }
 }
 
@@ -1260,7 +1247,7 @@ blockquote {
 .site-footer {
   background-color: $text-primary;
   color: white;
-  padding: $spacing-xl $spacing-md;
+  padding: $spacing-xl 0;
   margin-top: $spacing-xl;
   font-family: $font-sans;
   
@@ -1274,11 +1261,16 @@ blockquote {
   }
   
   .footer-content {
-    max-width: $wide-max-width;
+    max-width: $grid-max-width;
     margin: 0 auto;
+    padding: 0 $spacing-md;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: $spacing-xl;
+
+    @media (min-width: 768px) {
+      padding: 0 $spacing-lg;
+    }
   }
   
   h4 {
@@ -1298,14 +1290,22 @@ blockquote {
   }
   
   .copyright {
+    max-width: $grid-max-width;
     text-align: center;
-    margin-top: $spacing-xl;
-    padding-top: $spacing-lg;
+    margin: $spacing-xl auto 0;
+    padding: $spacing-lg $spacing-md 0;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.9); // Light text on dark background
-    
+
+    @media (min-width: 768px) {
+      padding: $spacing-lg $spacing-lg 0;
+    }
+
     p {
+      max-width: 72ch;
+      margin-left: auto;
+      margin-right: auto;
       color: rgba(255, 255, 255, 0.9); // Ensure all paragraph text is visible on dark background
     }
   }
@@ -1390,19 +1390,23 @@ table {
     font-size: 16px;
   }
 
-  // Compact header row on mobile
+  // Compact header row on mobile with breathing room so the two-line red badge
+  // never clips against the viewport top edge.
   .page-header {
-    padding: 0 $spacing-md;
-    min-height: 50px;
-    align-items: center;
-    justify-content: space-between;
+    padding: $spacing-xs 0;
+    min-height: 56px;
+
+    .page-header-inner {
+      padding: 0 $spacing-sm;
+    }
 
     .site-title {
       padding-left: 0;
 
       a {
-        font-size: 1.25rem;
-        padding: 4px 10px;
+        font-size: 1.125rem;
+        line-height: 1.15;
+        padding: 6px 10px;
       }
     }
   }
@@ -1418,22 +1422,23 @@ table {
   // remains visible so users can always reach navigation.
   .js-nav-enabled .site-nav {
     display: none;
-    border-bottom: 1px solid $border-color;
+    border-bottom: 1px solid $border-strong;
 
     ul {
       flex-direction: column;
       padding: 0;
+      gap: 0;
 
       li a {
         padding: $spacing-sm $spacing-md;
-        border-bottom: 1px solid $border-color;
+        border-bottom: 1px solid $border-hairline;
         border-left: none;
         min-height: 44px;
         display: flex;
         align-items: center;
 
         &:hover {
-          border-bottom-color: $border-color;
+          border-bottom-color: $border-hairline;
           border-left: 3px solid $economist-red;
           padding-left: calc(#{$spacing-md} - 3px);
         }
@@ -1469,7 +1474,7 @@ table {
     grid-template-columns: 1fr;
   }
 
-  article > p:first-of-type::first-letter {
+  .economist-article > .article-content > p:first-of-type::first-letter {
     font-size: 3rem;
   }
 }
@@ -1568,6 +1573,7 @@ table {
 
 .search-container {
   max-width: $content-max-width;
+  margin-top: $spacing-lg;
 }
 
 .search-helper {
@@ -1765,137 +1771,102 @@ table {
 }
 
 // ============================================
-// ECONOMIST TOPIC PAGE (NEW BLOG LISTING)
+// ECONOMIST TOPIC & BLOG LISTING PAGES
 // Matches: economist.com/topics/artificial-intelligence
 // ============================================
 
-.econ-topic-page {
-  max-width: $grid-max-width;
-  margin: 0 auto;
-  // Was `$spacing-xl 0`. /blog/ and the category pages are both 1040px
-  // listings, but the zero side gutter started /blog/'s text 32px left of
-  // every other one — so the grid the masthead anchors to was not a single
-  // axis. Matched to .topic-page below.
-  padding: $spacing-xl $spacing-lg;
-}
-
-.econ-topic-header {
-  margin-bottom: $spacing-lg;
-  padding-bottom: $spacing-md;
-  border-bottom: 1px solid $border-color;
-}
-
-.econ-topic-title {
-  font-family: $font-serif;
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: $text-primary;
-  margin: 0 0 $spacing-xs 0;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
-
-.econ-topic-tagline {
-  font-family: $font-serif;
-  font-size: 1rem;
-  font-style: normal;
-  color: $text-secondary;
-  margin: 0;
-  line-height: 1.5;
-}
-
-.econ-topic-browse {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: $spacing-xs $spacing-md;
-  margin: 0 0 $spacing-lg 0;
-
-  .econ-topic-browse-label {
-    font-family: $font-sans;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: $text-secondary;
-  }
-}
-
-// (A `max-width: 1024px` override setting `.econ-topic-page` to
-// `$spacing-xl $spacing-lg` used to sit here. It is now the base value, so the
-// rule restated it verbatim. Its existence is the tell for the original bug:
-// /blog/ had a 32px gutter on tablet and none at all above 1024px, a
-// discontinuity nothing intended. Removed rather than left in place, so a
-// future reader does not infer that 1024px is a meaningful breakpoint here.)
-
-// Responsive: mobile
-@media (max-width: 768px) {
-  .econ-topic-page {
-    // Reduce to 16px side padding so cards feel wider on small screens
-    padding: $spacing-md $spacing-sm;
-  }
-
-  .econ-topic-header {
-    // Tighten the gap below the title so first card is closer to the fold
-    margin-bottom: $spacing-sm;
-    padding-bottom: $spacing-sm;
-  }
-
-  .econ-topic-title {
-    font-size: 1.75rem;
-  }
-}
-
-// ============================================
-// TOPIC PAGE (BLOG INDEX) — LEGACY
-// ============================================
-
+.econ-topic-page,
 .topic-page {
   max-width: $grid-max-width;
   margin: 0 auto;
   padding: $spacing-xl $spacing-lg;
 }
 
+.econ-topic-header,
 .topic-header {
-  margin-bottom: $spacing-xl * 1.5;
-  text-align: left;
+  margin-bottom: 0;
   padding-bottom: $spacing-lg;
-  border-bottom: 1px solid $border-color;
+  border-bottom: 1px solid $border-strong;
+  text-align: left;
 }
 
+.econ-topic-title,
 .topic-title {
-  font-family: $font-serif;
+  font-family: $font-sans;
   font-size: 2.75rem;
-  font-weight: 400;
-  color: $text-primary;
-  margin: 0 0 $spacing-md 0;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: $ink-primary;
+  margin: 0 0 $spacing-xs 0;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
 
+.econ-topic-tagline,
 .topic-description {
   font-family: $font-serif;
-  font-size: 1.125rem;
-  color: $text-secondary;
+  font-size: 1.1875rem;
+  font-style: italic;
+  font-weight: 400;
+  color: $ink-primary;
   margin: 0;
   line-height: 1.5;
-  font-weight: 400;
+  max-width: 40rem;
+}
+
+.econ-topic-browse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-xs;
+  margin: $spacing-md 0 0 0;
+
+  .econ-topic-browse-label {
+    font-family: $font-sans;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-tertiary;
+    margin-right: $spacing-xs;
+  }
+
+  a {
+    display: inline-block;
+    font-family: $font-sans;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: $ink-primary;
+    text-decoration: none;
+    border: 1px solid $border-hairline;
+    padding: 0.25rem 0.75rem;
+    background-color: $background-white;
+    transition: border-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $ink-primary;
+      color: $economist-red;
+      opacity: 1;
+    }
+  }
 }
 
 .topic-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: $spacing-xl;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2.5rem;
+  row-gap: 0;
   margin-top: 0;
 }
 
 .topic-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44%;
+  column-gap: 1.25rem;
+  align-items: start;
   background: $background-white;
-  transition: opacity 0.2s ease;
-  
-  &:hover {
-    opacity: 0.95;
-  }
+  padding: $spacing-md 0;
+  border-bottom: 1px solid $border-hairline;
 }
 
 .topic-card-image {
@@ -1904,20 +1875,20 @@ table {
   height: auto;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: $background-light;
-  flex-shrink: 0;
-  margin-bottom: $spacing-sm;
+  background: $surface-subtle;
+  border-bottom: none;
   border-radius: 0;
-  
+
+  &:hover {
+    opacity: 1;
+  }
+
+  picture,
   img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.2s ease;
-  }
-  
-  &:hover img {
-    transform: scale(1.02);
   }
 }
 
@@ -1925,10 +1896,10 @@ table {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
-  
+  background: $surface-subtle;
+
   .placeholder-content {
-    color: #ccc;
+    color: $text-tertiary;
   }
 }
 
@@ -1936,110 +1907,124 @@ table {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: $spacing-sm;
-  flex: 1 0 auto;
-  min-height: 0;
+  gap: 0;
+  min-width: 0;
 }
 
 .topic-category {
   font-family: $font-sans;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: $text-secondary;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin: 0 0 $spacing-xs 0;
+  color: $economist-red;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  margin: 0 0 0.35rem 0;
 }
 
 .topic-category-badge {
   display: inline-block;
   font-family: $font-sans;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: $economist-red;
-  border-bottom: 2px solid $economist-red;
-  padding-bottom: 2px;
-  margin-bottom: $spacing-xs;
+  margin-bottom: 0.35rem;
 }
 
 .topic-card-title {
-  margin: 0 0 $spacing-sm 0;
-  flex: 0 0 auto;
+  font-family: $font-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.4rem 0;
 
   a {
-    font-family: $font-serif;
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: $text-primary; // #1a1a1a - WCAG AAA compliant (17:1 contrast)
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: $ink-primary;
     text-decoration: none;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    transition: color 0.2s ease;
-    display: block;
+    display: inline;
     border-bottom: none;
 
-    &:hover {
-      color: $text-secondary; // #424242 - WCAG AAA compliant, darker than economist-red for a11y
+    &:hover,
+    &:focus-visible {
+      color: $ink-primary;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+      opacity: 1;
     }
   }
 }
 
-// Ensure article title links on blog page have proper contrast (a11y fix)
-// Using !important to guarantee override of global link color for WCAG AAA compliance
+// Keep listing headline links high-contrast ink over global red link defaults.
 .topic-card h2 a,
 article.topic-card h2 a,
 .topic-grid article h2 a,
 .topic-page article h2 a {
-  color: $text-primary !important; // #1a1a1a - WCAG AAA (17:1 contrast)
+  color: $ink-primary !important;
   border-bottom: none !important;
 
-  &:hover {
-    color: $text-secondary !important; // #424242 - WCAG AAA compliant
+  &:hover,
+  &:focus-visible {
+    color: $ink-primary !important;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 }
 
 .topic-card-excerpt {
   font-family: $font-serif;
-  font-size: 0.875rem;
-  color: $text-secondary;
-  line-height: 1.5;
-  margin: 0 0 $spacing-sm 0;
-  flex: 1 0 auto;
+  font-size: 0.9375rem;
+  color: $ink-secondary;
+  line-height: 1.44;
+  margin: 0 0 0.65rem 0;
   font-weight: 400;
 }
 
-.topic-card-meta {
+.topic-card-footer {
   display: flex;
-  gap: $spacing-sm;
-  font-family: $font-sans;
-  font-size: 0.8125rem;
-  color: $text-tertiary;
-  margin-top: $spacing-xs;
-  padding-top: 0;
-  flex: 0 0 auto;
-}
-
-.topic-meta-item {
-  &:not(:last-child)::before {
-    content: '|';
-    margin-right: $spacing-xs;
-    color: $border-color;
-  }
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-top: 0;
+  line-height: 1.35;
 }
 
 .topic-card-author {
-  margin-top: auto;
-  padding-top: $spacing-xs;
+  margin: 0;
+  padding: 0;
+  line-height: 1.35;
 }
 
 .topic-card-author-name {
   font-family: $font-sans;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: $text-secondary;
-  letter-spacing: 0.02em;
+  color: $ink-secondary;
+  letter-spacing: 0.01em;
+}
+
+.topic-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-xs;
+  font-family: $font-sans;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: $text-tertiary;
+  margin: 0;
+  padding: 0;
+}
+
+.topic-meta-item + .topic-meta-item::before {
+  content: '·';
+  margin-right: $spacing-xs;
+  color: $text-tertiary;
 }
 
 .topic-empty {
@@ -2054,51 +2039,66 @@ article.topic-card h2 a,
   }
 }
 
-// Responsive behavior for topic page
-@media (max-width: 1024px) {
+// Tablet portrait: 1-column horizontal cards preserve generous headline measure
+@media (max-width: 959px) {
   .topic-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: $spacing-lg;
+    grid-template-columns: 1fr;
+    column-gap: 0;
+  }
+
+  .topic-card {
+    grid-template-columns: minmax(0, 1fr) 38%;
   }
 }
 
-@media (max-width: 768px) {
+// Mobile: Economist-style centered topic header & media-top stacked cards
+@media (max-width: $bottom-nav-breakpoint) {
+  .econ-topic-page,
   .topic-page {
-    padding: $spacing-lg $spacing-md;
+    padding: $spacing-md $spacing-sm;
   }
-  
+
+  .econ-topic-header,
+  .topic-header {
+    padding-bottom: $spacing-md;
+    text-align: center;
+  }
+
+  .econ-topic-title,
   .topic-title {
-    font-size: 2rem;
-    line-height: 1.2;
+    font-size: 2.125rem;
+    line-height: 1.15;
   }
-  
+
+  .econ-topic-tagline,
   .topic-description {
-    font-size: 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    margin-left: auto;
+    margin-right: auto;
   }
-  
-  .topic-grid {
+
+  .econ-topic-browse {
+    justify-content: center;
+  }
+
+  .topic-card {
     grid-template-columns: 1fr;
-    gap: $spacing-xl;
+    row-gap: $spacing-sm;
+    padding: $spacing-md 0;
   }
-  
+
   .topic-card-image {
-    margin-bottom: $spacing-md;
+    order: -1;
+    margin-bottom: $spacing-xs;
   }
-  
-  .topic-card-title a {
-    font-size: 1.375rem;
+
+  .topic-card-title {
+    font-size: 1.25rem;
   }
-  
-  .topic-card-excerpt {
-    font-size: 1rem;
-  }
-  
+
   .topic-card-excerpt {
     font-size: 0.9375rem;
-  }
-  
-  .topic-card-meta {
-    gap: $spacing-xs;
   }
 }
 
@@ -2941,31 +2941,35 @@ article.topic-card h2 a,
 // ============================================
 
 .econ-pagination {
-  margin: 3rem 0 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid $border-color;
+  margin: $spacing-lg 0 $spacing-md;
+  padding-top: $spacing-md;
+  border-top: none;
 }
 
 .econ-pagination-inner {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 720px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
 .econ-pagination-link {
   font-family: $font-sans;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: $economist-red;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: $ink-primary;
   text-decoration: none;
-  padding: 0.5rem 1rem;
-  transition: color 0.2s;
+  border-bottom: none;
+  padding: $spacing-xs 0;
+  transition: color 0.15s ease;
 
-  &:hover {
-    color: color.adjust($economist-red, $lightness: -10%);
+  &:hover,
+  &:focus-visible {
+    color: $economist-red;
     text-decoration: underline;
+    text-underline-offset: 3px;
+    opacity: 1;
   }
 }
 

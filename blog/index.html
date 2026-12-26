@@ -8,14 +8,13 @@ description: Coverage of software quality, test automation, and engineering lead
   <header class="econ-topic-header">
     <h1 class="econ-topic-title">Quality Engineering</h1>
     <p class="econ-topic-tagline">Explore our coverage of software quality, test automation, and engineering leadership</p>
+    <nav class="econ-topic-browse" aria-label="Browse by topic">
+      <span class="econ-topic-browse-label">Topics</span>
+      <a href="{{ '/security/' | relative_url }}">Security</a>
+      <a href="{{ '/software-engineering/' | relative_url }}">Software Engineering</a>
+      <a href="{{ '/test-automation/' | relative_url }}">Test Automation</a>
+    </nav>
   </header>
-
-  <nav class="econ-topic-browse home-intro-links" aria-label="Browse by topic">
-    <span class="econ-topic-browse-label">Browse by topic:</span>
-    <a href="{{ '/security/' | relative_url }}">Security</a>
-    <a href="{{ '/software-engineering/' | relative_url }}">Software Engineering</a>
-    <a href="{{ '/test-automation/' | relative_url }}">Test Automation</a>
-  </nav>
 
   <div class="topic-grid">
     {% for post in paginator.posts %}
