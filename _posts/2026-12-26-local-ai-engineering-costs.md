@@ -71,7 +71,9 @@ Both tests work. One record requires one page; 26 records require two. The fault
 
 My parser threw the response out before checking either case. The prompt asked for a raw JSON array, and the very first character was a backtick.
 
-After reviewing the failures, I added a second scoring pass that stripped a single enclosing formatting wrapper and handed the interior straight back to the original grader. It made no field edits, type conversions, or guesses about intent.
+After reviewing the failures, I added a second scoring pass that stripped a single enclosing formatting wrapper and handed the interior straight back to the original grader (see chart). It made no field edits, type conversions, or guesses about intent.
+
+![Economist-style dumbbell chart showing strict local model pass rates versus pass rates after removing one formatting wrapper: Gemma 4 jumps from 42.0% to 98.3% (+169 passes), Cascade-3 from 47.0% to 90.0% (+129), Qwen4 repeat from 55.3% to 88.0% (+98), and Qwen4 first run from 57.7% to 89.3% (+95), while Muse Glimmer (98.3%) and Nemotron Lightning (91.7%) stay unchanged.](/assets/charts/local-ai-engineering-costs.svg)
 
 | Local model | Strict | After wrapper removal | Additional passes |
 |---|---:|---:|---:|
