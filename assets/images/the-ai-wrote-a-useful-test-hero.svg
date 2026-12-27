@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">Page 1 of 1 Hiding the 26th Customer Request</title>
+  <desc id="heroDesc">A panel with a top check badge and a bottom single-page indicator displays 25 navy customer request cards, separated by a red dashed truncation line from a dashed second page containing the lone red 26th request card with a navy stripe and alert badge, plus nine empty placeholder slots.</desc>
+
+  <!-- Economist off-white canvas -->
+  <rect x="0" y="0" width="1600" height="900" fill="#F3EFE4"/>
+
+  <!-- Signature Economist red top rule -->
+  <rect x="0" y="0" width="1600" height="16" fill="#E3120B"/>
+
+  <!-- Subtle architectural background grid -->
+  <g stroke="#D6CDB6" stroke-width="1.5" opacity="0.65">
+    <line x1="0" y1="180" x2="1600" y2="180"/>
+    <line x1="0" y1="360" x2="1600" y2="360"/>
+    <line x1="0" y1="540" x2="1600" y2="540"/>
+    <line x1="220" y1="16" x2="220" y2="780"/>
+    <line x1="560" y1="16" x2="560" y2="780"/>
+    <line x1="1040" y1="16" x2="1040" y2="780"/>
+    <line x1="1380" y1="16" x2="1380" y2="780"/>
+  </g>
+
+  <!-- Ground band -->
+  <rect x="0" y="780" width="1600" height="120" fill="#E6DFCE"/>
+  <rect x="0" y="780" width="1600" height="6" fill="#0B2B46"/>
+
+  <!-- ══════ LEFT / CENTER: PAGE 1 FRAME SHOWING 25 REQUEST CARDS (5x5 GRID) ══════ -->
+  <g id="page-one-frame" transform="translate(116, 102)">
+    <!-- Outer frame drop block -->
+    <rect x="14" y="14" width="844" height="620" fill="#D6CDB6"/>
+    <!-- Main page card -->
+    <rect x="0" y="0" width="844" height="620" fill="#FFFFFF" stroke="#0B2B46" stroke-width="6"/>
+    <!-- Top header bar -->
+    <rect x="0" y="0" width="844" height="66" fill="#0B2B46"/>
+    <rect x="0" y="0" width="844" height="12" fill="#E3120B"/>
+    <!-- Header decorative bars (no text) -->
+    <rect x="34" y="28" width="180" height="16" fill="#F3EFE4"/>
+    <rect x="234" y="32" width="96" height="10" fill="#7FA1BE"/>
+
+    <!-- Top-right "all clear" badge inside header -->
+    <circle cx="792" cy="39" r="18" fill="#F3EFE4"/>
+    <polyline points="783,39 790,46 802,32" fill="none" stroke="#0B2B46" stroke-width="4.5" stroke-linecap="square"/>
+
+    <!-- 5 x 5 grid of 25 visible customer request cards -->
+    <!-- Columns x: 40, 198, 356, 514, 672 (width 132, gap 26) -->
+    <!-- Rows y: 98, 184, 270, 356, 442 (height 66, gap 20) -->
+    <g id="grid-25-records">
+      <!-- Row 1 -->
+      <g transform="translate(40, 98)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="64" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="84" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(198, 98)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="76" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="66" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(356, 98)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="58" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="80" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(514, 98)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="72" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="74" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(672, 98)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="68" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="86" height="8" fill="#7FA1BE"/>
+      </g>
+
+      <!-- Row 2 -->
+      <g transform="translate(40, 184)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="74" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="68" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(198, 184)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="62" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="84" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(356, 184)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="80" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="62" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(514, 184)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="66" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="78" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(672, 184)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="72" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="70" height="8" fill="#7FA1BE"/>
+      </g>
+
+      <!-- Row 3 -->
+      <g transform="translate(40, 270)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="60" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="86" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(198, 270)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="78" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="64" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(356, 270)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="68" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="76" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(514, 270)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="74" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="68" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(672, 270)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="64" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="82" height="8" fill="#7FA1BE"/>
+      </g>
+
+      <!-- Row 4 -->
+      <g transform="translate(40, 356)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="70" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="78" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(198, 356)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="66" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="84" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(356, 356)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="76" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="64" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(514, 356)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="62" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="80" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(672, 356)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="80" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="68" height="8" fill="#7FA1BE"/>
+      </g>
+
+      <!-- Row 5 -->
+      <g transform="translate(40, 442)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="74" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="72" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(198, 442)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="60" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="86" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(356, 442)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="72" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="74" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(514, 442)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="68" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="82" height="8" fill="#7FA1BE"/>
+      </g>
+      <g transform="translate(672, 442)">
+        <rect width="132" height="66" fill="#0F3A5F"/><rect width="10" height="66" fill="#17557F"/>
+        <rect x="24" y="18" width="64" height="10" fill="#F3EFE4"/><rect x="24" y="38" width="76" height="8" fill="#7FA1BE"/>
+      </g>
+    </g>
+
+    <!-- Bottom pagination footer inside Page 1 (single active page pill, disabled next arrow) -->
+    <line x1="40" y1="538" x2="804" y2="538" stroke="#D6CDB6" stroke-width="2"/>
+    <!-- Left status bar -->
+    <rect x="40" y="564" width="144" height="14" fill="#D6CDB6"/>
+    <!-- Centered single page indicator pill ("Page 1 of 1" motif) -->
+    <rect x="356" y="554" width="132" height="36" rx="18" fill="#0B2B46"/>
+    <circle cx="422" cy="572" r="8" fill="#F3EFE4"/>
+    <!-- Right disabled chevron (blocked next page) -->
+    <rect x="752" y="554" width="52" height="36" fill="#E6DFCE"/>
+    <polyline points="773,563 783,572 773,581" fill="none" stroke="#9C9587" stroke-width="4" stroke-linecap="square"/>
+  </g>
+
+  <!-- ══════ DIVIDER: HARD TRUNCATION WALL (648px = 22 full 18px dashes + 21 full 12px gaps) ══════ -->
+  <line x1="1040" y1="99" x2="1040" y2="747" stroke="#E3120B" stroke-width="6" stroke-dasharray="18 12"/>
+  <polygon points="1040,99 1020,83 1060,83" fill="#E3120B"/>
+  <polygon points="1040,747 1020,763 1060,763" fill="#E3120B"/>
+
+  <!-- ══════ RIGHT: PHANTOM PAGE 2 & THE UNSEEN 26TH RECORD ══════ -->
+  <g id="phantom-page-two" transform="translate(1110, 102)">
+    <!-- Dashed phantom Page 2 frame (never rendered by broken code) -->
+    <rect x="0" y="0" width="380" height="620" fill="#EBE5D6" stroke="#9C9587" stroke-width="4" stroke-dasharray="14 10"/>
+    <!-- Phantom header bar -->
+    <rect x="0" y="0" width="380" height="66" fill="#D6CDB6"/>
+    <rect x="36" y="26" width="144" height="14" fill="#B8B1A3"/>
+
+    <!-- Symmetric 2x5 placeholder grid matching Page 1 row geometry (y: 98, 184, 270, 356, 442; h=66) -->
+    <!-- Left col x=36..176 (w=140), Right col x=204..344 (w=140), symmetric 36px margins & 28px gap -->
+    <g fill="none" stroke="#C7BFA9" stroke-width="3" stroke-dasharray="8 6">
+      <!-- Row 1 right slot -->
+      <rect x="204" y="98" width="140" height="66"/>
+      <!-- Row 2 -->
+      <rect x="36" y="184" width="140" height="66"/>
+      <rect x="204" y="184" width="140" height="66"/>
+      <!-- Row 3 -->
+      <rect x="36" y="270" width="140" height="66"/>
+      <rect x="204" y="270" width="140" height="66"/>
+      <!-- Row 4 -->
+      <rect x="36" y="356" width="140" height="66"/>
+      <rect x="204" y="356" width="140" height="66"/>
+      <!-- Row 5 (bottom at y=508, clearing pagination rule at y=538 by 30px) -->
+      <rect x="36" y="442" width="140" height="66"/>
+      <rect x="204" y="442" width="140" height="66"/>
+    </g>
+
+    <!-- THE 26TH CUSTOMER REQUEST CARD (vivid Economist red, lone occupied slot on phantom Page 2) -->
+    <g transform="translate(36, 98)">
+      <!-- Subtle drop shadow -->
+      <rect x="6" y="6" width="140" height="66" fill="#0B2B46" opacity="0.18"/>
+      <!-- Red outer card -->
+      <rect width="140" height="66" fill="#E3120B"/>
+      <rect width="12" height="66" fill="#0B2B46"/>
+      <!-- Inner content bars -->
+      <rect x="24" y="18" width="72" height="10" fill="#F3EFE4"/>
+      <rect x="24" y="38" width="88" height="8" fill="#F3EFE4" opacity="0.78"/>
+      <!-- Corner alert diamond centered cleanly on top-right corner (140, 0); right tip at 156 -> phantom x=192 (10.5px clear of right slot outer stroke at 202.5) -->
+      <polygon points="124,0 140,-16 156,0 140,16" fill="#0B2B46"/>
+      <rect x="137" y="-7" width="6" height="9" fill="#F3EFE4"/>
+      <rect x="137" y="4" width="6" height="4" fill="#F3EFE4"/>
+    </g>
+
+    <!-- Phantom bottom pagination bar (missing second page dot) -->
+    <line x1="36" y1="538" x2="344" y2="538" stroke="#C7BFA9" stroke-width="2" stroke-dasharray="8 6"/>
+    <circle cx="190" cy="572" r="10" fill="none" stroke="#E3120B" stroke-width="4" stroke-dasharray="6 4"/>
+  </g>
+</svg>
