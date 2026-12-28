@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="chartTitle chartDesc">
+  <title id="chartTitle">Same 300 answers, two different questions: Google Gemma 4 31B strict check versus wrapper removal</title>
+  <desc id="chartDesc">Horizontal stacked bar chart comparing Google Gemma 4 31B across 300 responses (60 synthetic tasks repeated 5 times). Under the strict parser check, 126 responses (42.0%) passed and 174 (58.0%) were rejected. Removing one enclosing formatting wrapper without rerunning the model turned 169 of those rejections into passes, reaching 295 total passes (98.3%) and leaving 5 misses (1.7%), all on one ambiguous answer key.</desc>
+
+  <!-- Economist off-white canvas -->
+  <rect width="1200" height="720" fill="#f3efe4"/>
+
+  <!-- Signature Economist red top tag & hairline (symmetric 45px margins) -->
+  <rect x="45" y="20" width="84" height="16" fill="#e3120b"/>
+  <line x1="45" y1="20" x2="1155" y2="20" stroke="#e3120b" stroke-width="2"/>
+
+  <!-- Chart Title & Subtitle -->
+  <text x="45" y="80" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#121212">Same 300 answers, two different questions</text>
+  <text x="45" y="112" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="17" font-weight="500" fill="#3d3a35">Google Gemma 4 31B across 60 short synthetic tasks × 5 runs (n = 300 saved responses; no model rerun)</text>
+
+  <!-- Grouped Legend (explicitly separated into Row 1 vs Row 2 so subsets are unmistakable) -->
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" fill="#2a2824">
+    <text x="45" y="150" font-weight="700" fill="#4a463f">Row 1:</text>
+    <rect x="98" y="138" width="14" height="14" fill="#0b2b46"/>
+    <text x="119" y="150" font-weight="600">Accepted strict (126)</text>
+
+    <rect x="276" y="138" width="14" height="14" fill="#c7bfb0" stroke="#6e685d" stroke-width="1"/>
+    <text x="297" y="150" font-weight="600">Rejected strict (174)</text>
+
+    <line x1="452" y1="136" x2="452" y2="154" stroke="#b8b0a0" stroke-width="1.5"/>
+
+    <text x="468" y="150" font-weight="700" fill="#4a463f">Row 2 (unwrapped):</text>
+    <rect x="614" y="138" width="14" height="14" fill="#b8100a"/>
+    <text x="635" y="150" font-weight="600">Recovered from rejected (+169)</text>
+
+    <rect x="866" y="138" width="14" height="14" fill="#3d3a35"/>
+    <text x="887" y="150" font-weight="600">Remaining misses: ambiguous key (5)</text>
+  </g>
+
+  <!-- Plot Area: x = 45 to 1155 (width = 1110 px exact; 1 response = 3.7 px exact) -->
+  <!-- Scale ticks at 0 (0%), 75 (25%), 150 (50%), 225 (75%), 300 (100%) -->
+  <!-- Gridlines end cleanly at y=446 (bottom of Bar 2) so the bracket below is unobstructed -->
+  <g stroke="#d8d1c3" stroke-width="1.5">
+    <line x1="322.5" y1="194" x2="322.5" y2="446"/>
+    <line x1="600" y1="194" x2="600" y2="446"/>
+    <line x1="877.5" y1="194" x2="877.5" y2="446"/>
+    <line x1="1155" y1="194" x2="1155" y2="446"/>
+  </g>
+
+  <!-- X-axis labels (top) -->
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#4f4b44" text-anchor="middle">
+    <text x="45" y="184" text-anchor="start">0 (0%)</text>
+    <text x="322.5" y="184">75 (25%)</text>
+    <text x="600" y="184">150 (50%)</text>
+    <text x="877.5" y="184">225 (75%)</text>
+    <text x="1155" y="184" text-anchor="end">300 (100%)</text>
+  </g>
+
+  <!-- ══════ ROW 1: QUESTION 1 — STRICT FORMAT + ACCURACY ══════ -->
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+    <!-- Row header masked over gridlines -->
+    <rect x="49" y="204" width="590" height="24" fill="#f3efe4"/>
+    <text x="53" y="222" font-size="15.5" font-weight="700" fill="#121212">Question 1: Did the answer pass the strict format and accuracy check?</text>
+
+    <!-- Strict Accepted: 126 * 3.7 = 466.2 px (x: 45 to 511.2) -->
+    <rect x="45" y="236" width="466.2" height="66" fill="#0b2b46"/>
+    <text x="278.1" y="266" text-anchor="middle" font-size="17.5" font-weight="700" fill="#ffffff">126 accepted (42.0%)</text>
+    <text x="278.1" y="287" text-anchor="middle" font-size="13.5" font-weight="500" fill="#dce7f1">Bare output, passed all checks</text>
+
+    <!-- Strict Rejected: 174 * 3.7 = 643.8 px (x: 511.2 to 1155) with crisp border -->
+    <rect x="511.2" y="236" width="643.8" height="66" fill="#c7bfb0" stroke="#6e685d" stroke-width="1"/>
+    <text x="833.1" y="266" text-anchor="middle" font-size="17.5" font-weight="700" fill="#1a1917">174 rejected (58.0%)</text>
+    <text x="833.1" y="287" text-anchor="middle" font-size="13.5" font-weight="500" fill="#2c2a26">173 wrapped in display formatting + 1 bare miss</text>
+
+    <!-- Clean 2px canvas hairline separating adjacent bar segments -->
+    <line x1="511.2" y1="235" x2="511.2" y2="303" stroke="#f3efe4" stroke-width="2"/>
+  </g>
+
+  <!-- ══════ ROW 2: QUESTION 2 — AFTER REMOVING OUTER FORMATTING WRAPPER ══════ -->
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+    <!-- Row header masked over gridlines -->
+    <rect x="49" y="339" width="645" height="24" fill="#f3efe4"/>
+    <text x="53" y="357" font-size="15.5" font-weight="700" fill="#121212">Question 2: Did the answer pass after removing one outer formatting wrapper?</text>
+
+    <!-- 5-miss callout cleanly above the 5-miss sliver on the right (generous vertical clearance) -->
+    <rect x="888" y="339" width="267" height="23" fill="#f3efe4"/>
+    <text x="1152" y="357" text-anchor="end" font-size="13.5" font-weight="700" fill="#2c2a26">5 misses (1.7%): 1 ambiguous key</text>
+    <line x1="1145.75" y1="365" x2="1145.75" y2="380" stroke="#3d3a35" stroke-width="2"/>
+
+    <!-- Accepted strict: 126 * 3.7 = 466.2 px (x: 45 to 511.2) -->
+    <rect x="45" y="380" width="466.2" height="66" fill="#0b2b46"/>
+    <text x="278.1" y="410" text-anchor="middle" font-size="17.5" font-weight="700" fill="#ffffff">126 accepted (42.0%)</text>
+    <text x="278.1" y="431" text-anchor="middle" font-size="13.5" font-weight="500" fill="#dce7f1">Unchanged from strict run</text>
+
+    <!-- Recovered after wrapper removal: 169 * 3.7 = 625.3 px (x: 511.2 to 1136.5) -->
+    <rect x="511.2" y="380" width="625.3" height="66" fill="#b8100a"/>
+    <text x="823.85" y="410" text-anchor="middle" font-size="17.5" font-weight="700" fill="#ffffff">+169 recovered (+56.3 pp)</text>
+    <text x="823.85" y="431" text-anchor="middle" font-size="13.5" font-weight="500" fill="#fff0ee">Includes the 26th-record pagination test</text>
+
+    <!-- Remaining misses: 5 * 3.7 = 18.5 px (x: 1136.5 to 1155.0) -->
+    <rect x="1136.5" y="380" width="18.5" height="66" fill="#3d3a35"/>
+
+    <!-- Clean 2px canvas hairlines separating adjacent bar segments (colorblind-safe boundaries) -->
+    <line x1="511.2" y1="379" x2="511.2" y2="447" stroke="#f3efe4" stroke-width="2"/>
+    <line x1="1136.5" y1="379" x2="1136.5" y2="447" stroke="#f3efe4" stroke-width="2"/>
+
+    <!-- Crisp left zero-baseline rule drawn cleanly over bar edge -->
+    <line x1="45" y1="194" x2="45" y2="446" stroke="#2f2f2f" stroke-width="1.5"/>
+
+    <!-- Clean unobstructed bracket under combined 295 passed (x: 45 to 1136.5) -->
+    <path d="M 46 456 V 468 H 1135.5 V 456" fill="none" stroke="#121212" stroke-width="2"/>
+    <rect x="466" y="458" width="250" height="24" fill="#f3efe4"/>
+    <text x="591" y="476" text-anchor="middle" font-size="15.5" font-weight="700" fill="#121212">295 total passes (98.3%)</text>
+  </g>
+
+  <!-- ══════ BOTTOM SUMMARY CARDS: KEY TAKEAWAYS (3 symmetric 354px cards) ══════ -->
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+    <!-- Card 1: x=45..399 -->
+    <rect x="45" y="510" width="354" height="136" fill="#eae4d5" stroke="#d8d1c3" stroke-width="1.5"/>
+    <rect x="45" y="510" width="354" height="5" fill="#b8100a"/>
+    <text x="63" y="544" font-size="12.5" font-weight="700" letter-spacing="0.04em" fill="#4a463f">SCORE SWING WITHOUT RERUNNING</text>
+    <text x="63" y="582" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-weight="700" fill="#b8100a">126 → 295 passes</text>
+    <text x="63" y="608" font-size="14" fill="#22201d">42.0% to 98.3% on the exact same saved</text>
+    <text x="63" y="628" font-size="14" fill="#22201d">replies, with zero extra AI calls.</text>
+
+    <!-- Card 2: x=423..777 -->
+    <rect x="423" y="510" width="354" height="136" fill="#eae4d5" stroke="#d8d1c3" stroke-width="1.5"/>
+    <rect x="423" y="510" width="354" height="5" fill="#0b2b46"/>
+    <text x="441" y="544" font-size="12.5" font-weight="700" letter-spacing="0.04em" fill="#4a463f">WHERE THE 174 REJECTIONS WENT</text>
+    <text x="441" y="582" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-weight="700" fill="#0b2b46">169 + 4 + 1 = 174</text>
+    <text x="441" y="608" font-size="14" fill="#22201d">169 wrapped replies passed; 4 wrapped and</text>
+    <text x="441" y="628" font-size="14" fill="#22201d">1 bare reply missed one ambiguous key.</text>
+
+    <!-- Card 3: x=801..1155 -->
+    <rect x="801" y="510" width="354" height="136" fill="#eae4d5" stroke="#d8d1c3" stroke-width="1.5"/>
+    <rect x="801" y="510" width="354" height="5" fill="#3d3a35"/>
+    <text x="819" y="544" font-size="12.5" font-weight="700" letter-spacing="0.04em" fill="#4a463f">DECISION RISK</text>
+    <text x="819" y="582" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-weight="700" fill="#121212">Wrong verdict</text>
+    <text x="819" y="608" font-size="14" fill="#22201d">Combining format and correctness into one</text>
+    <text x="819" y="628" font-size="14" fill="#22201d">score can discard a promising model early.</text>
+  </g>
+
+  <!-- Source footer -->
+  <line x1="45" y1="672" x2="1155" y2="672" stroke="#d8d1c3" stroke-width="1"/>
+  <text x="45" y="698" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" fill="#4f4b44">Source: Author’s Ollama 0.40.26 evaluation of Gemma 4 31B (300 responses, 60 synthetic scenarios; “Your local AI may not be the broken part”).</text>
+  <text x="1155" y="698" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#4f4b44">viney.ca</text>
+</svg>
