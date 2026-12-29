@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">Missing Evidence Is Not an Absent Test</title>
+  <desc id="heroDesc">A row of navy repository files and workflow pipelines passes under a magnifying lens toward a red release gate, while a locked configuration file is diverted into a separate amber holding tray rather than the gray discard bin.</desc>
+
+  <!-- Economist off-white canvas -->
+  <rect x="0" y="0" width="1600" height="900" fill="#F3EFE4"/>
+
+  <!-- Signature Economist red top rule -->
+  <rect x="0" y="0" width="1600" height="16" fill="#E3120B"/>
+
+  <!-- Subtle architectural background grid -->
+  <g stroke="#D6CDB6" stroke-width="1.5" opacity="0.65">
+    <line x1="0" y1="180" x2="1600" y2="180"/>
+    <line x1="0" y1="360" x2="1600" y2="360"/>
+    <line x1="0" y1="540" x2="1600" y2="540"/>
+    <line x1="200" y1="16" x2="200" y2="780"/>
+    <line x1="560" y1="16" x2="560" y2="780"/>
+    <line x1="960" y1="16" x2="960" y2="780"/>
+    <line x1="1320" y1="16" x2="1320" y2="780"/>
+  </g>
+
+  <!-- Ground band -->
+  <rect x="0" y="780" width="1600" height="120" fill="#E6DFCE"/>
+  <rect x="0" y="780" width="1600" height="6" fill="#0B2B46"/>
+
+  <!-- ══════ MAIN UPPER TRACK: REPOSITORY FILES & PIPELINES TOWARD RED RELEASE GATE ══════ -->
+  <!-- Track rail (stops cleanly left of red release gate to preserve #F3EFE4 breathing room) -->
+  <line x1="150" y1="308" x2="1124" y2="308" stroke="#0B2B46" stroke-width="8"/>
+  <!-- Forward directional arrowheads along track -->
+  <polygon points="292,308 268,294 268,322" fill="#0B2B46"/>
+  <polygon points="536,308 512,294 512,322" fill="#0B2B46"/>
+  <polygon points="990,308 966,294 966,322" fill="#0B2B46"/>
+  <polygon points="1142,308 1114,292 1114,324" fill="#0B2B46"/>
+
+  <!-- Card 1: Navy repository contract-test file -->
+  <g id="repo-test-file" transform="translate(92, 188)">
+    <!-- Shadow -->
+    <rect x="10" y="10" width="154" height="196" fill="#D6CDB6"/>
+    <!-- File silhouette with folded corner -->
+    <polygon points="0,0 116,0 154,38 154,196 0,196" fill="#0B2B46"/>
+    <polygon points="116,0 116,38 154,38" fill="#1D507A"/>
+    <!-- Left accent stripe -->
+    <rect x="0" y="0" width="14" height="196" fill="#17557F"/>
+    <!-- Abstract code bars -->
+    <rect x="30" y="54" width="66" height="11" fill="#F3EFE4"/>
+    <rect x="30" y="78" width="94" height="9" fill="#7FA1BE"/>
+    <rect x="44" y="100" width="76" height="9" fill="#7FA1BE"/>
+    <rect x="44" y="122" width="62" height="9" fill="#7FA1BE"/>
+    <!-- Verified check medallion -->
+    <circle cx="116" cy="158" r="18" fill="#F3EFE4"/>
+    <polyline points="107,158 114,165 126,151" fill="none" stroke="#0B2B46" stroke-width="4.5" stroke-linecap="square"/>
+  </g>
+
+  <!-- Card 2: Navy build manifest card -->
+  <g id="build-manifest" transform="translate(328, 198)">
+    <rect x="10" y="10" width="166" height="176" fill="#D6CDB6"/>
+    <rect x="0" y="0" width="166" height="176" fill="#0F3A5F" stroke="#0B2B46" stroke-width="5"/>
+    <rect x="0" y="0" width="166" height="30" fill="#0B2B46"/>
+    <!-- Window dots -->
+    <circle cx="20" cy="15" r="4.5" fill="#F3EFE4"/>
+    <circle cx="36" cy="15" r="4.5" fill="#7FA1BE"/>
+    <circle cx="52" cy="15" r="4.5" fill="#7FA1BE"/>
+    <!-- JSON-like nested key/value bars -->
+    <rect x="20" y="50" width="54" height="10" fill="#F3EFE4"/>
+    <rect x="34" y="72" width="102" height="10" fill="#7FA1BE"/>
+    <rect x="34" y="94" width="84" height="10" fill="#F3EFE4"/>
+    <rect x="34" y="116" width="96" height="10" fill="#7FA1BE"/>
+    <rect x="20" y="138" width="44" height="10" fill="#F3EFE4"/>
+  </g>
+
+  <!-- Card 3: Navy CI workflow pipeline card (under inspection) -->
+  <g id="ci-pipeline-card" transform="translate(572, 198)">
+    <rect x="10" y="10" width="236" height="176" fill="#D6CDB6"/>
+    <rect x="0" y="0" width="236" height="176" fill="#FFFFFF" stroke="#0B2B46" stroke-width="6"/>
+    <rect x="0" y="0" width="236" height="34" fill="#0B2B46"/>
+    <rect x="18" y="12" width="88" height="10" fill="#F3EFE4"/>
+    <!-- 3 connected CI pipeline nodes -->
+    <line x1="48" y1="98" x2="188" y2="98" stroke="#0B2B46" stroke-width="5"/>
+    <circle cx="48" cy="98" r="20" fill="#0B2B46"/>
+    <polyline points="40,98 46,104 56,92" fill="none" stroke="#F3EFE4" stroke-width="4" stroke-linecap="square"/>
+    <circle cx="118" cy="98" r="20" fill="#0B2B46"/>
+    <polyline points="110,98 116,104 126,92" fill="none" stroke="#F3EFE4" stroke-width="4" stroke-linecap="square"/>
+    <circle cx="188" cy="98" r="20" fill="#0F3A5F" stroke="#0B2B46" stroke-width="4"/>
+    <polygon points="184,90 198,98 184,106" fill="#F3EFE4"/>
+    <!-- Bottom workflow trigger bar -->
+    <rect x="24" y="140" width="188" height="12" fill="#D6CDB6"/>
+    <rect x="24" y="140" width="124" height="12" fill="#0B2B46"/>
+  </g>
+
+  <!-- Magnifying lens positioned over the CI pipeline / inspection point -->
+  <g id="magnifying-lens">
+    <!-- Handle -->
+    <line x1="802" y1="202" x2="892" y2="112" stroke="#0B2B46" stroke-width="26" stroke-linecap="round"/>
+    <line x1="802" y1="202" x2="892" y2="112" stroke="#B06B00" stroke-width="10" stroke-linecap="round"/>
+    <!-- Translucent lens glass -->
+    <circle cx="710" cy="294" r="124" fill="#FFFFFF" fill-opacity="0.22"/>
+    <!-- Specular glint arc -->
+    <path d="M 632 232 A 96 96 0 0 1 740 202" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.72"/>
+    <!-- Outer navy bezel + inner brass/amber ring -->
+    <circle cx="710" cy="294" r="128" fill="none" stroke="#0B2B46" stroke-width="16"/>
+    <circle cx="710" cy="294" r="118" fill="none" stroke="#B06B00" stroke-width="6"/>
+  </g>
+
+  <!-- ══════ RIGHT: RED RELEASE GATE (generous #F3EFE4 separation from navy) ══════ -->
+  <g id="red-release-gate" transform="translate(1196, 152)">
+    <!-- Gate shadow -->
+    <rect x="12" y="12" width="268" height="296" fill="#E2DAC8" rx="6"/>
+    <!-- Clean cream backing frame -->
+    <rect x="0" y="0" width="268" height="296" fill="#F3EFE4" stroke="#C41009" stroke-width="6" rx="6"/>
+    <!-- Top signal lamp header -->
+    <rect x="22" y="22" width="224" height="44" fill="#C41009"/>
+    <circle cx="52" cy="44" r="10" fill="#F3EFE4"/>
+    <rect x="76" y="38" width="146" height="12" fill="#F3EFE4"/>
+    <!-- Left & right gate stanchions -->
+    <rect x="28" y="92" width="28" height="182" fill="#C41009"/>
+    <rect x="212" y="92" width="28" height="182" fill="#C41009"/>
+    <!-- Horizontal release barrier bar with crisp cream chevrons -->
+    <rect x="20" y="148" width="228" height="36" fill="#C41009"/>
+    <polygon points="54,148 76,148 58,184 36,184" fill="#F3EFE4"/>
+    <polygon points="104,148 126,148 108,184 86,184" fill="#F3EFE4"/>
+    <polygon points="154,148 176,148 158,184 136,184" fill="#F3EFE4"/>
+    <polygon points="204,148 226,148 208,184 186,184" fill="#F3EFE4"/>
+    <!-- Base plinth -->
+    <rect x="16" y="256" width="236" height="20" fill="#C41009"/>
+  </g>
+
+  <!-- ══════ LOWER DIVERSION: LOCKED CONFIG FILE → AMBER HOLDING TRAY (NOT GRAY DISCARD BIN) ══════ -->
+  <!-- Vertical drop & branch from magnifying lens -->
+  <path d="M 710 424 L 710 492" fill="none" stroke="#0B2B46" stroke-width="6" stroke-dasharray="12 8"/>
+  <polygon points="710,504 696,482 724,482" fill="#0B2B46"/>
+
+  <!-- Locked configuration file card (amber/navy padlock silhouette) -->
+  <g id="locked-config-file" transform="translate(626, 514)">
+    <rect x="8" y="8" width="168" height="188" fill="#D6CDB6"/>
+    <polygon points="0,0 130,0 168,38 168,188 0,188" fill="#FFFFFF" stroke="#0B2B46" stroke-width="6"/>
+    <polygon points="130,0 130,38 168,38" fill="#D6CDB6" stroke="#0B2B46" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Faint obscured config bars behind lock -->
+    <rect x="24" y="42" width="76" height="8" fill="#D6CDB6"/>
+    <rect x="24" y="154" width="118" height="8" fill="#D6CDB6"/>
+    <!-- Bold Padlock icon -->
+    <path d="M 56 96 L 56 76 A 28 28 0 0 1 112 76 L 112 96" fill="none" stroke="#0B2B46" stroke-width="11" stroke-linecap="round"/>
+    <rect x="44" y="94" width="80" height="58" rx="6" fill="#B06B00" stroke="#0B2B46" stroke-width="5"/>
+    <circle cx="84" cy="118" r="8" fill="#F3EFE4"/>
+    <rect x="80" y="122" width="8" height="16" fill="#F3EFE4"/>
+  </g>
+
+  <!-- Clean routing arrow from locked file into Amber Holding Tray -->
+  <line x1="806" y1="610" x2="882" y2="610" stroke="#0B2B46" stroke-width="6"/>
+  <polygon points="898,610 874,596 874,624" fill="#0B2B46"/>
+
+  <!-- Separate Amber Holding Tray (WCAG 1.4.11 non-text: #B06B00 + #0B2B46 stroke on #F3EFE4) -->
+  <g id="amber-holding-tray" transform="translate(908, 536)">
+    <!-- Shadow -->
+    <rect x="10" y="10" width="210" height="186" fill="#D6CDB6" rx="8"/>
+    <!-- Tray container backdrop -->
+    <rect x="0" y="0" width="210" height="186" fill="#FFF8EC" stroke="#0B2B46" stroke-width="6" rx="8"/>
+    <!-- Top amber header strip -->
+    <rect x="0" y="0" width="210" height="34" fill="#B06B00" stroke="#0B2B46" stroke-width="5" rx="6"/>
+    <!-- Mini locked folder sitting inside holding tray -->
+    <rect x="44" y="54" width="122" height="68" fill="#FFFFFF" stroke="#0B2B46" stroke-width="4" rx="4"/>
+    <rect x="62" y="72" width="48" height="8" fill="#B06B00"/>
+    <rect x="62" y="90" width="82" height="8" fill="#D6CDB6"/>
+    <!-- Mini padlock glyph on folder -->
+    <path d="M 134 78 L 134 71 A 8 8 0 0 1 150 71 L 150 78" fill="none" stroke="#0B2B46" stroke-width="3.5"/>
+    <rect x="130" y="77" width="24" height="18" rx="2" fill="#B06B00" stroke="#0B2B46" stroke-width="2.5"/>
+    <!-- Physical tray scoop lip -->
+    <path d="M 14 114 L 14 166 L 196 166 L 196 114 L 154 114 L 140 132 L 70 132 L 56 114 Z" fill="#B06B00" stroke="#0B2B46" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Tray front highlight stripe -->
+    <rect x="48" y="146" width="114" height="8" fill="#F3EFE4"/>
+  </g>
+
+  <!-- Blocked path indicator between Amber Holding Tray and Gray Discard Bin (ample #F3EFE4 canvas breathing room) -->
+  <line x1="1136" y1="628" x2="1248" y2="628" stroke="#5C564C" stroke-width="5" stroke-dasharray="10 8"/>
+  <!-- Red 'not routed here' cross medallion on cream backing -->
+  <circle cx="1192" cy="628" r="24" fill="#F3EFE4" stroke="#C41009" stroke-width="5"/>
+  <line x1="1181" y1="617" x2="1203" y2="639" stroke="#C41009" stroke-width="5" stroke-linecap="square"/>
+  <line x1="1203" y1="617" x2="1181" y2="639" stroke="#C41009" stroke-width="5" stroke-linecap="square"/>
+
+  <!-- Unmistakable Slate-Gray Discard Bin (isolated on #F3EFE4 canvas; #5C564C on #F3EFE4 = 6.32:1) -->
+  <g id="gray-discard-bin" transform="translate(1278, 538)">
+    <!-- Slight shadow on canvas -->
+    <ellipse cx="78" cy="186" rx="64" ry="10" fill="#D6CDB6"/>
+    <!-- Angled bin lid with handle -->
+    <g transform="rotate(-11, 20, 44)">
+      <rect x="14" y="28" width="128" height="18" rx="4" fill="#5C564C"/>
+      <path d="M 58 28 L 58 14 L 98 14 L 98 28" fill="none" stroke="#5C564C" stroke-width="7" stroke-linejoin="round"/>
+    </g>
+    <!-- Tapered trash bin body -->
+    <polygon points="22,56 134,56 122,182 34,182" fill="#5C564C"/>
+    <!-- Crisp vertical bin rib cutouts in canvas cream -->
+    <rect x="48" y="76" width="10" height="84" rx="4" fill="#F3EFE4"/>
+    <rect x="73" y="76" width="10" height="84" rx="4" fill="#F3EFE4"/>
+    <rect x="98" y="76" width="10" height="84" rx="4" fill="#F3EFE4"/>
+  </g>
+</svg>
