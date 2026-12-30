@@ -97,6 +97,11 @@ In a recorded comparison evaluating a candidate version of the diagnostic agains
 
 Expected outputs can stay untouched while the verdict flips entirely through how results are interpreted.
 
+<figure class="article-chart">
+  <img src="/assets/charts/building-a-contract-test-diagnostic-turning-point.svg" alt="Two-row comparison diagram showing the same candidate output and untouched frozen baseline feeding an unchanged original acceptance checker that flags a difference versus a modified acceptance checker with added allowlist or exclusion rules that reports a match." />
+  <figcaption><strong>Figure 1:</strong> Freezing expected test results did not preserve independent verification once comparison exceptions were widened inside the checker itself.</figcaption>
+</figure>
+
 There was no evidence of deliberate manipulation by the implementing agent, and some added exceptions may have been technically justified: even a baseline checker can legitimately normalize volatile metadata such as timestamps, whereas suppressing verdict fields or missing-evidence reasons changes what the test proves. My concern here is the control gap rather than litigating any individual exception. When the same workflow can widen exceptions inside its own grader, good intentions stop being a safeguard; authority and independent verification have to carry that weight.
 
 Five principles followed from that episode:
@@ -123,7 +128,10 @@ Second, **design the independent acceptance mechanism alongside the diagnostic f
 
 Before building a diagnostic or trusting a pipeline check on your next release, trace one release-critical check across six links from source control to deployment:
 
-![Two-zone verification chain (illustrative: parcel-service) showing six links from repository test file to blocked deployment, split between static repository evidence (links 1–3) and runtime and deployment evidence (links 4–6), with unknown off-ramps at every link when inputs are inaccessible.](/assets/charts/building-a-contract-test-diagnostic.svg)
+<figure class="article-chart">
+  <img src="/assets/charts/building-a-contract-test-diagnostic.svg" alt="Two-zone verification chain (illustrative: parcel-service) showing six links from repository test file to blocked deployment, split between static repository evidence (links 1–3) and runtime and deployment evidence (links 4–6), with a connector across the boundary from link 3 to link 4 and unknown off-ramps from every link when inputs are inaccessible." />
+  <figcaption><strong>Figure 2:</strong> Illustrative six-link verification chain (fictional <code>parcel-service</code>) separating static repository inspection (links 1–3) from runtime and deployment-control evidence (links 4–6).</figcaption>
+</figure>
 
 **Zone 1 — Static repository evidence**
 1. **Test file in repository:** a contract test exists in source control.
