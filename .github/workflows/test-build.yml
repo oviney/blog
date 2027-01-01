@@ -63,7 +63,12 @@ jobs:
             fi
           done
           echo "✅ All YAML front matter valid"
-      
+
+      - name: Run editorial verification regression suite
+        run: |
+          google-chrome --version || chromium-browser --version || chromium --version
+          python3 tests/editorial-verification.py
+
       - name: Upload build artifacts
         if: always()
         uses: actions/upload-artifact@v7

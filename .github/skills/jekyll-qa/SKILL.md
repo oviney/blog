@@ -1,7 +1,7 @@
 ---
 name: jekyll-qa
 description: 'QA and CI/CD pipeline management. Use when reviewing PRs, diagnosing CI failures, running Playwright tests, checking accessibility, or verifying production deploys.'
-version: 2.2.0
+version: 2.7.0
 triggers:
   - PR created for bug fix or feature
   - Need to review code changes
@@ -42,6 +42,9 @@ Optional: Steps to Reproduce, Reference/Screenshots, Affected URL
 - `pa11y-ci ^4.1.0` (lockfile resolves to **4.1.1** as of #944; aligns with native lodash `~4.18.1` dep)
 - `lighthouse ^12.8.2`
 - `package.json` override `lodash: ^4.18.1` — predates pa11y-ci 4.1.1 and may still be load-bearing for other transitive deps; do not remove without auditing the dep graph (see #944 closing notes)
+
+- **Build validation (must run before `--check-layout`)**: `bundle exec jekyll build`
+- **Editorial verification gate**: `python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --check-layout --require-publish` (enforces separate Evidence + 6-dimension Editorial judgements, unambiguous verdicts, complete SHA-256 manifest binding across hero, inline, nested/reference-style, HTML, and separate full-size illustration targets, Jekyll/Kramdown-aligned link extraction excluding indented code blocks and HTML comments, blocking `LINK_UNCHECKED` on restricted `401/403/429` URLs, `STALE_BUILD` timestamp/asset-hash/source-to-HTML identity guards, strict mandatory-check completion under `--require-publish` (`INCOMPLETE_VERIFICATION` / `PARTIAL_PASSED` / `VALID_REVISE` vs. `AUTHORIZED_FOR_PUBLISH`), and real built-page `320/390/1280px` horizontal-overflow + ancestor-visibility + HTML/Markdown diagram-link checks with external origins blocked; deterministic regression suite `python3 tests/editorial-verification.py` runs in CI under `Test Jekyll Build / build`)
 
 ## Visual Verification Gate (FIRST GATE — before trusting CI)
 
@@ -1241,6 +1244,11 @@ gh pr list --repo oviney/blog --state open \
 
 ## Version History
 
+- **2.7.0** (2027-01-01): Updated editorial verification gate pointer to v2.5.0 (complete full-size target & nested/reference illustration manifest integrity, strict mandatory `--manifest`/`--check-links`/`--check-layout` authorization contract under `--require-publish`, direct source-to-rendered-HTML identity verification, and Jekyll/Kramdown-aligned link extraction excluding indented code blocks and HTML comments)
+- **2.6.0** (2027-01-01): Hardened editorial verification gate pointer to v2.4.0 (`6-dimension` Editorial judgements, copy-paste-safe example paths, `bundle exec jekyll build` before `--check-layout`, `--require-publish` / `VALID_REVISE` distinction, and CI execution of `tests/editorial-verification.py` in `Test Jekyll Build / build`)
+- **2.5.0** (2026-12-31): Added `--check-layout` real built-page `320/390/1280px` overflow and accessible figure-link gate pointer
+- **2.4.0** (2026-12-31): Updated editorial verification gate for separate Evidence and Editorial judgement verdicts and SHA-256 manifest binding
+- **2.3.0** (2026-12-30): Added initial `scripts/check-editorial-verification.py` and `tests/editorial-verification.py` verification gate references
 - **2.2.0** (2026-06-27): Promoted eyes-on-render to a hard **Visual Verification Gate** at the top of the skill (previously only a buried "Pitfall" and a conditional §2.5 step) — CI green is not proof a page renders correctly; BackstopJS only catches diffs from a baseline. Wired in the browser MCP tools for in-session rendering. Removed the stale Issue #33 "Real-World Case Study" block (hardcoded commit/date) to reduce context bloat.
 - **2.1.0** (2026-04-26): Added automated post-deploy smoke-suite enforcement via `production-smoke-tests.yml` and `scripts/production-smoke-tests.sh`; clarified that §§ 6.2–6.6 remain follow-on automation work
 - **2.0.0** (2026-04-10): Major upgrade — production quality engineering disciplines:
