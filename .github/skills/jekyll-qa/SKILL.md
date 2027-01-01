@@ -1,7 +1,7 @@
 ---
 name: jekyll-qa
 description: 'QA and CI/CD pipeline management. Use when reviewing PRs, diagnosing CI failures, running Playwright tests, checking accessibility, or verifying production deploys.'
-version: 2.6.0
+version: 2.7.0
 triggers:
   - PR created for bug fix or feature
   - Need to review code changes
@@ -44,7 +44,7 @@ Optional: Steps to Reproduce, Reference/Screenshots, Affected URL
 - `package.json` override `lodash: ^4.18.1` — predates pa11y-ci 4.1.1 and may still be load-bearing for other transitive deps; do not remove without auditing the dep graph (see #944 closing notes)
 
 - **Build validation (must run before `--check-layout`)**: `bundle exec jekyll build`
-- **Editorial verification gate**: `python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --check-layout --require-publish` (enforces separate Evidence + 6-dimension Editorial judgements, unambiguous verdicts, complete hero + inline illustration SHA-256 manifest binding, blocking `LINK_UNCHECKED` on restricted `401/403/429` URLs, `STALE_BUILD` guard, unambiguous `VALID_REVISE` vs. `AUTHORIZED_FOR_PUBLISH` status, and real built-page `320/390/1280px` horizontal-overflow + ancestor-visibility + HTML/Markdown diagram-link checks with external origins blocked; deterministic regression suite `python3 tests/editorial-verification.py` runs in CI under `Test Jekyll Build / build`)
+- **Editorial verification gate**: `python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --check-layout --require-publish` (enforces separate Evidence + 6-dimension Editorial judgements, unambiguous verdicts, complete SHA-256 manifest binding across hero, inline, nested/reference-style, HTML, and separate full-size illustration targets, Jekyll/Kramdown-aligned link extraction excluding indented code blocks and HTML comments, blocking `LINK_UNCHECKED` on restricted `401/403/429` URLs, `STALE_BUILD` timestamp/asset-hash/source-to-HTML identity guards, strict mandatory-check completion under `--require-publish` (`INCOMPLETE_VERIFICATION` / `PARTIAL_PASSED` / `VALID_REVISE` vs. `AUTHORIZED_FOR_PUBLISH`), and real built-page `320/390/1280px` horizontal-overflow + ancestor-visibility + HTML/Markdown diagram-link checks with external origins blocked; deterministic regression suite `python3 tests/editorial-verification.py` runs in CI under `Test Jekyll Build / build`)
 
 ## Visual Verification Gate (FIRST GATE — before trusting CI)
 
@@ -1244,6 +1244,7 @@ gh pr list --repo oviney/blog --state open \
 
 ## Version History
 
+- **2.7.0** (2027-01-01): Updated editorial verification gate pointer to v2.5.0 (complete full-size target & nested/reference illustration manifest integrity, strict mandatory `--manifest`/`--check-links`/`--check-layout` authorization contract under `--require-publish`, direct source-to-rendered-HTML identity verification, and Jekyll/Kramdown-aligned link extraction excluding indented code blocks and HTML comments)
 - **2.6.0** (2027-01-01): Hardened editorial verification gate pointer to v2.4.0 (`6-dimension` Editorial judgements, copy-paste-safe example paths, `bundle exec jekyll build` before `--check-layout`, `--require-publish` / `VALID_REVISE` distinction, and CI execution of `tests/editorial-verification.py` in `Test Jekyll Build / build`)
 - **2.5.0** (2026-12-31): Added `--check-layout` real built-page `320/390/1280px` overflow and accessible figure-link gate pointer
 - **2.4.0** (2026-12-31): Updated editorial verification gate for separate Evidence and Editorial judgement verdicts and SHA-256 manifest binding

@@ -1,7 +1,7 @@
 ---
 name: editorial
 description: 'Editorial standards for blog content. Use when writing posts, editing articles, managing SEO, updating documentation, or reviewing content quality.'
-version: 2.4.0
+version: 2.5.0
 triggers:
   - Write or edit a blog post
   - SEO improvements needed
@@ -129,7 +129,11 @@ Technical or factual clearance alone is **never sufficient** for `PUBLISH`. Ever
 
 `PUBLISH` is permitted **only** when **both** `Evidence verdict: PASS` (zero blocking rows in Section B) **and** `Editorial verdict: PASS` (all six dimensions in Section A explicitly judged `PASS` or justified `N/A`, with zero `FAIL`, duplicate, malformed, or contradictory rows).
 
-**Distinguishing structural validity from publication approval:** A structurally valid `REVISE` assessment (matching manifest, unambiguous verdicts) is reported as `VALID_REVISE` with `publication_authorized: false` (`publication_status: BLOCKED_REVISE`)—never as publication approval. Automated release gates must pass `--require-publish`, which exits nonzero unless `publication_authorized` is `true` (`AUTHORIZED_FOR_PUBLISH`).
+**Distinguishing structural validity, partial checks, completed verification, and human publication approval:**
+- A structurally valid `REVISE` assessment (matching manifest, unambiguous verdicts) is reported as `VALID_REVISE` with `publication_authorized: false` (`publication_status: BLOCKED_REVISE`)—never as publication approval.
+- A partial check run without `--require-publish` (for example, omitting `--check-layout` or `--check-links` during development) returns `PARTIAL_PASSED` with `publication_authorized: false` (`publication_status: NOT_AUTHORIZED_INCOMPLETE`)—never `AUTHORIZED_FOR_PUBLISH`.
+- Automated release gates must pass `--require-publish`, which exits nonzero (`INCOMPLETE_VERIFICATION` / `BLOCKED_INCOMPLETE` or `PUBLICATION_NOT_AUTHORIZED`) unless **every mandatory verification step** (`--manifest`, `--check-links`, and `--check-layout`) completed with zero errors and `PUBLISH` (`Evidence=PASS`, `Editorial=PASS`), returning `publication_authorized: true` (`AUTHORIZED_FOR_PUBLISH`).
+- Automated `AUTHORIZED_FOR_PUBLISH` clearance is strictly a prerequisite for human review—the author retains final publication approval.
 
 ### Section A — Editorial Notes & Editorial Judgements
 
@@ -226,19 +230,23 @@ A post may receive `Final recommendation: PUBLISH` only when **both** `Evidence 
 
 Changes to the editorial verification checker (`scripts/check-editorial-verification.py`), its regression suite (`tests/editorial-verification.py`), or this standard must satisfy these quality-engineering controls:
 
-- **Test the verifier itself:** Maintain deterministic local-fixture regression tests in `tests/editorial-verification.py` executed automatically in CI (`Test Jekyll Build / build`) using synthetic fixtures only (never committing private assessments, personal evidence records, or local filesystem paths).
-- **Positive, negative, and malformed controls:** Cover valid `PUBLISH`, justified-`N/A` opinion essays, valid `REVISE` (`publication_authorized: false`), false-positive guards (e.g., blocking terms mentioned inside verified claim prose, valid query/fragment diagram links), false-negative guards (ambiguous choices like `PUBLISH / HOLD`, mixed valid+unrecognised declarations, partial/negated Status cells, malformed/duplicate Section A rows, ancestor `opacity: 0`, missing Markdown inline diagram links, titled/HTML images missing from SHA-256 manifests), and stale-build rejection (`STALE_BUILD`).
-- **Representative real-world coverage:** Validate checker behaviour against real published posts (including historical Markdown-diagram posts such as `_posts/2026-12-27-the-ai-wrote-a-useful-test.md`) without rewriting historical posts merely to manufacture a green result; report legitimate historical gaps separately.
+- **Test the verifier itself:** Maintain deterministic local-fixture regression tests in `tests/editorial-verification.py` executed automatically in CI (`Test Jekyll Build / build`) using synthetic fixtures only (never committing private assessments, personal evidence records, or local filesystem paths). Preserve independent external acceptance criteria unchanged when validating remediations.
+- **Positive, negative, malformed, and omitted-input controls:** Cover valid `PUBLISH` (`AUTHORIZED_FOR_PUBLISH`), justified-`N/A` opinion essays, valid `REVISE` (`VALID_REVISE`, `publication_authorized: false`), omitted mandatory checks (`--require-publish` rejecting omitted `--manifest`, `--check-links`, or `--check-layout` with `INCOMPLETE_VERIFICATION`, and partial dev checks returning `PARTIAL_PASSED` / `NOT_AUTHORIZED_INCOMPLETE`), false-positive guards (blocking words inside verified prose, valid query/fragment diagram links, non-rendered links inside fenced code blocks, CommonMark 4-space indented code blocks, inline code spans, and HTML comments), and false-negative guards (ambiguous choices like `PUBLISH / HOLD`, mixed valid+unrecognised declarations, partial/negated Status cells, malformed/duplicate Section A rows, ancestor `opacity: 0`, missing Markdown inline diagram links).
+- **Complete illustration revision integrity & mutation testing:** Verify SHA-256 manifest coverage across hero images, untitled/titled/angle-bracket/nested/reference-style Markdown images, HTML `<img>` elements, and separate full-size illustration link targets (`[![Chart](thumb.svg)](full.svg)`), confirming that post-verdict mutation, addition, or removal of any reviewed illustration triggers `STALE_VERDICT` (`publication_authorized: false`).
+- **Source-to-rendered-HTML identity & fresh-build enforcement:** Always run `bundle exec jekyll build` before `--check-layout`. Verify not only timestamps and built-asset SHA-256 parity (`STALE_BUILD`), but also direct identity between the reviewed Markdown source and built HTML (title, hero image, inline local images, headings, external links, and non-code visible prose parity — `STALE_BUILD (HTML_SOURCE_MISMATCH)`), rejecting cross-article substitutions, stale earlier revisions, and swapped/missing diagrams while preserving diagram-free posts and legitimate Jekyll/Kramdown rendering.
+- **Renderer-aligned link extraction:** Align external URL extraction with actual Jekyll/Kramdown navigable output (checking Markdown inline/titled/reference/nested-list links, autolinks, and single/multiline HTML anchors while ignoring fenced code blocks, CommonMark 4-space/tab indented code blocks, exact inline code spans, and single/multiline HTML comments).
+- **Representative real-world coverage:** Validate checker behaviour against real published posts (including diagram-free posts and historical Markdown-diagram posts such as `_posts/2026-12-27-the-ai-wrote-a-useful-test.md`) without rewriting historical posts merely to manufacture a green result; report legitimate historical gaps separately.
 - **Copy-and-paste command safety:** Documented shell commands must use literal example paths (e.g., `path/to/private-assessment.md`)—never unquoted angle-bracket placeholders (`<file>`) that shells interpret as file redirections.
-- **Fresh-build and traceability discipline:** Always run `bundle exec jekyll build` before `--check-layout` (the checker enforces this with `STALE_BUILD`), map every review finding to a corrective change and regression test, and obtain fresh independent verification of material changes.
+- **Traceability and independent re-verification:** Map every review finding to a corrective code/doc change and permanent regression test, distinguish running tests from trustworthy publication authorization, and obtain fresh independent verification of material verifier changes.
 
 ### Section C — Revision Integrity Manifest
 
-Bind every editorial verdict to exact SHA-256 hashes of the reviewed post and every referenced hero or inline illustration (`image:` front matter plus untitled, titled, angle-bracket, reference-style Markdown, and HTML `<img>` references outside code blocks). Generate and verify the manifest with:
+Bind every editorial verdict to exact SHA-256 hashes of the reviewed post and every referenced hero, inline, nested/reference-style, HTML `<img>`, and separate full-size illustration target (`image:` front matter plus body illustrations and linked full-size local illustration targets outside code blocks and HTML comments). Generate, build, and verify the manifest with:
 
 ```bash
 python3 scripts/check-editorial-verification.py --init-manifest _posts/YYYY-MM-DD-slug.md
-python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --require-publish
+bundle exec jekyll build
+python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --check-layout --require-publish
 ```
 
 **Post-verdict mutation rule:** Never issue `PUBLISH` and then apply material factual edits to the post or any illustration without invalidating the manifest and completing a fresh substantive review of the updated hashes.
@@ -253,7 +261,7 @@ After creating or editing content, build the site first and then run all checks:
 
 ```bash
 bash scripts/validate-posts.sh --all
-bash scripts/validate-post-quality.sh
+bash scripts/validate-post-quality.sh --all
 bundle exec jekyll build
 python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --check-layout --require-publish
 ```
@@ -266,6 +274,7 @@ Check that:
 
 ## Version History
 
+- **2.5.0** (2027-01-01): Closed four independent PR #1456 Staff/QE findings — complete illustration manifest coverage for separate full-size link targets (`[![Chart](thumb.svg)](full.svg)`) and nested/shortcut reference images (`[![Chart][fig]](...)`); strict publication-authorization contract requiring completed `--manifest`, `--check-links`, and `--check-layout` under `--require-publish` (`INCOMPLETE_VERIFICATION` / `BLOCKED_INCOMPLETE`; partial runs return `PARTIAL_PASSED` / `NOT_AUTHORIZED_INCOMPLETE`); direct source-to-rendered-HTML identity verification (`STALE_BUILD (HTML_SOURCE_MISMATCH)`) catching cross-article substitution, stale revisions, and missing/swapped diagrams; Jekyll/Kramdown-aligned link extraction excluding CommonMark 4-space indented code blocks and single/multiline HTML comments; reconciled Section C command example and expanded QE verifier-testing standards
 - **2.4.0** (2027-01-01): Hardened verification checker and workflow from PR #1456 audit — strict ambiguous/mixed verdict rejection, exact Status-cell matching restricted to the Status column, blocking `LINK_UNCHECKED` for HTTP `401/403/429`, Kramdown/HTML link & illustration extraction excluding fenced/inline code, ancestor-opacity & Markdown inline-diagram layout checks with query/fragment handling, `STALE_BUILD` guard, unambiguous `VALID_REVISE` vs `AUTHORIZED_FOR_PUBLISH` (`--require-publish`), copy-paste-safe commands (`jekyll build` before `--check-layout`), CI regression-suite integration, and explicit QE controls for testing the verifier itself
 - **2.3.0** (2027-01-01): Added 6th Section A Editorial Judgement dimension (`Engineering discovery & practice coverage`) requiring empirical articles to surface unexpected successes, failure modes, practical workarounds, and changes in engineering practice without exceeding observed evidence (justified `N/A` for non-empirical essays)
 - **2.2.0** (2026-12-31): Required real built-page horizontal overflow (`scrollWidth <= clientWidth` at `320px`, `390px`, `1280px`) and accessible full-size figure-link verification via `--check-layout` (never a substitute CSS fixture)

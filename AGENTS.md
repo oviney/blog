@@ -34,8 +34,8 @@ bash scripts/validate-posts.sh
 # Validate all posts
 bash scripts/validate-posts.sh --all
 
-# Check external links, SHA-256 manifest integrity, dual evidence/editorial gates, and built-page layout
-# (run `bundle exec jekyll build` first before `--check-layout`; omit `--require-publish` only to validate a REVISE draft)
+# Check external links, SHA-256 manifest integrity, dual evidence/editorial gates, and built-page layout/source identity
+# (run `bundle exec jekyll build` first; `--require-publish` requires `--manifest`, `--check-links`, and `--check-layout` — partial checks never authorize publication)
 python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --check-layout --require-publish
 
 # Run editorial verification regression suite (synthetic fixtures, no private records required)

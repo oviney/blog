@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
-"""Automated regression test suite for `scripts/check-editorial-verification.py` (v2.4.0).
+"""Automated regression test suite for `scripts/check-editorial-verification.py` (v2.5.0).
 
 Uses disposable temporary directories and a controlled local threaded HTTP server on 127.0.0.1
 so tests never depend on external websites remaining broken or online and never require
 private assessments or personal evidence records.
 
-Preserves all 8 original v2.0.0 regression tests and covers v2.1.0–v2.4.0 controls:
+Preserves all 8 original v2.0.0 regression tests and covers v2.1.0–v2.5.0 controls:
 - Strict unambiguous verdict parsing across all sections (including contradictory commentary & mixed valid+TBD)
 - Complete Section B Status-cell matching restricted to the designated Status column (supporting `\\|` and bare pipe rows)
 - Separate 6-dimension Editorial Judgements gate (including malformed/duplicate/non-canonical FAIL rejection)
 - Blocking LINK_UNCHECKED for restricted HTTP 401/403/429 (distinct from BROKEN_LINK 404)
-- Complete Kramdown/HTML external link & illustration manifest extraction (single/multiline, excluding code blocks/spans)
-- Real built-page 320/390/1280px layout checks (ancestor opacity/overflow visibility, Markdown inline charts,
-  query/fragment links, STALE_BUILD mtime & asset SHA-256 guards, fail-closed missing Chrome)
-- Unambiguous VALID_REVISE vs. AUTHORIZED_FOR_PUBLISH (`--require-publish`) and copy-paste-safe commands.
+- Renderer-consistent Kramdown/HTML external link & illustration manifest extraction (including
+  nested/reference-style images, separate full-size illustration targets, excluding fenced code
+  blocks, CommonMark 4-space indented code blocks, exact inline code spans, and HTML comments)
+- Real built-page 320/390/1280px layout & source-identity checks (source-to-HTML title, hero,
+  body-image, heading, link, and prose parity; ancestor opacity/overflow visibility; Markdown
+  inline charts; query/fragment links; STALE_BUILD mtime & asset SHA-256 guards; fail-closed Chrome)
+- Strict publication-authorization contract: `AUTHORIZED_FOR_PUBLISH` / `publication_authorized=true`
+  requires completed `--manifest`, `--check-links`, and `--check-layout` with zero errors; partial
+  checks return `PARTIAL_PASSED` / `NOT_AUTHORIZED_INCOMPLETE`, `--require-publish` fails closed on
+  incomplete runs (`INCOMPLETE_VERIFICATION`), and `VALID_REVISE` remains distinct without authorization.
 """
 from __future__ import annotations
 
@@ -179,6 +185,27 @@ def init_assessment(
         encoding="utf-8",
     )
     return assess
+
+
+def render_layout_html(
+    title: str,
+    body_html: str,
+    hero_src: str = "/assets/images/hero.svg",
+    extra_css: str = "",
+) -> str:
+    """Build a realistic Jekyll-like post HTML fixture matching `_layouts/post.html`."""
+    return (
+        f'<!doctype html><html><head><meta charset="utf-8"><title>{title}</title><style>\n'
+        f'body{{margin:0;padding:12px;font-family:sans-serif}}\n'
+        f'img{{max-width:100%;height:auto}}\n'
+        f'pre{{overflow-x:auto;max-width:100%}}\n'
+        f'{extra_css}\n'
+        f'</style></head><body><article>'
+        f'<header><h1>{title}</h1></header>'
+        f'<figure class="article-hero-image"><img src="{hero_src}" alt="Simple test graphic."></figure>'
+        f'<div class="article-content">{body_html}</div>'
+        f'</article></body></html>'
+    )
 
 
 class _ThreadingTCPServer(socketserver.ThreadingTCPServer):
@@ -567,12 +594,42 @@ def main() -> int:
                 '<rect width="960" height="400" fill="#eeeeee"/></svg>',
                 encoding="utf-8",
             )
-            p_lay, _ = make_post(td, "layout-demo", "Layout test post.\n", demo_svg)
+            p_lay, _ = make_post(
+                td,
+                "layout-demo",
+                "Layout test post.\n\n[![Demo chart](/assets/charts/layout-demo.svg)](/assets/charts/layout-demo.svg)\n",
+                svg_text=None,
+            )
+            (td / "assets" / "charts" / "layout-demo.svg").write_text(demo_svg, encoding="utf-8")
             lay_html = site_dir / "2026" / "12" / "30" / "layout-demo" / "index.html"
             lay_html.parent.mkdir(parents=True, exist_ok=True)
+            p_lay_tbl, _ = make_post(
+                td,
+                "layout-table-demo",
+                "| Scope | Identifier |\n|---|---|\n| Local | `VERY_LONG_UNBROKEN_CONFIGURATION_IDENTIFIER_VALUE_THAT_OVERFLOWS_390PX_VIEWPORTS` |\n",
+                demo_svg,
+            )
+            (site_dir / "assets" / "charts" / "layout-table-demo.svg").write_text(demo_svg, encoding="utf-8")
+            lay_tbl_html = site_dir / "2026" / "12" / "30" / "layout-table-demo" / "index.html"
+            lay_tbl_html.parent.mkdir(parents=True, exist_ok=True)
+            p_lay_tbl_ok, _ = make_post(
+                td,
+                "layout-table-ok",
+                "| Scope | Identifier |\n|---|---|\n| Local | `VERY_LONG_UNBROKEN_CONFIGURATION_IDENTIFIER_VALUE_THAT_OVERFLOWS_390PX_VIEWPORTS` |\n\n"
+                "[![Demo chart](/assets/charts/layout-table-demo.svg)](/assets/charts/layout-table-demo.svg)\n",
+                svg_text=None,
+            )
+            lay_tbl_ok_html = site_dir / "2026" / "12" / "30" / "layout-table-ok" / "index.html"
+            lay_tbl_ok_html.parent.mkdir(parents=True, exist_ok=True)
 
             # 23. Missing Chrome when --check-layout explicitly requested -> MUST FAIL closed (rc=1); normal run without --check-layout stays rc=0
-            lay_html.write_text("<!doctype html><html><body>OK</body></html>", encoding="utf-8")
+            lay_html.write_text(
+                render_layout_html(
+                    "Fixture layout-demo",
+                    '<p>Layout test post.</p><figure class="article-chart"><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>',
+                ),
+                encoding="utf-8",
+            )
             rc_no_chrome, rep_no_chrome = run_checker(
                 str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir), "--chrome-bin", "/nonexistent/chrome-binary"
             )
@@ -586,18 +643,17 @@ def main() -> int:
             )
 
             # 24. Overflow + missing figure link -> MUST FAIL
-            lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px;font-family:sans-serif}
-img{max-width:100%;height:auto}
-table{border-collapse:collapse}
-</style></head><body><div class="article-content">
-<table><tr><td>Scope</td><td><code>VERY_LONG_UNBROKEN_CONFIGURATION_IDENTIFIER_VALUE_THAT_OVERFLOWS_390PX_VIEWPORTS</code></td></tr></table>
-<figure class="article-chart"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></figure>
-</div></body></html>""",
+            lay_tbl_html.write_text(
+                render_layout_html(
+                    "Fixture layout-table-demo",
+                    '<table><thead><tr><th>Scope</th><th>Identifier</th></tr></thead>'
+                    '<tbody><tr><td>Local</td><td><code>VERY_LONG_UNBROKEN_CONFIGURATION_IDENTIFIER_VALUE_THAT_OVERFLOWS_390PX_VIEWPORTS</code></td></tr></tbody></table>'
+                    '<figure class="article-chart"><img src="/assets/charts/layout-table-demo.svg" alt="Demo chart"></figure>',
+                    extra_css="table{border-collapse:collapse}",
+                ),
                 encoding="utf-8",
             )
-            rc, rep = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            rc, rep = run_checker(str(p_lay_tbl), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             check(
                 "V22_built_page_overflow_and_missing_link_fails",
                 rc == 1
@@ -608,17 +664,36 @@ table{border-collapse:collapse}
             )
 
             # 25. Mismatched figure link targets (both unrelated /wrong-other.svg AND sibling-prefix /layout-demo-evidence.svg) -> MUST FAIL
-            lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px;font-family:sans-serif}
-img{max-width:100%;height:auto}
-</style></head><body><div class="article-content">
-<figure class="article-chart"><a href="/assets/charts/wrong-other.svg"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>
-<figure class="article-chart"><a href="/assets/charts/layout-demo-evidence.svg"><img src="/assets/charts/layout-demo.svg" alt="Demo chart 2"></a></figure>
-</div></body></html>""",
+            (td / "assets" / "charts" / "wrong-other.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400">'
+                '<rect width="960" height="400" fill="#ffffff"/></svg>',
                 encoding="utf-8",
             )
-            rc, rep = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            (td / "assets" / "charts" / "layout-demo-evidence.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400">'
+                '<rect width="960" height="400" fill="#eeeeee"/></svg>',
+                encoding="utf-8",
+            )
+            p_mismatch, _ = make_post(
+                td,
+                "layout-mismatch",
+                "Layout mismatch post.\n\n"
+                "[![Demo chart](/assets/charts/layout-demo.svg)](/assets/charts/wrong-other.svg)\n\n"
+                "[![Demo chart 2](/assets/charts/layout-demo.svg)](/assets/charts/layout-demo-evidence.svg)\n",
+                svg_text=None,
+            )
+            mismatch_html = site_dir / "2026" / "12" / "30" / "layout-mismatch" / "index.html"
+            mismatch_html.parent.mkdir(parents=True, exist_ok=True)
+            mismatch_html.write_text(
+                render_layout_html(
+                    "Fixture layout-mismatch",
+                    '<p>Layout mismatch post.</p>'
+                    '<figure class="article-chart"><a href="/assets/charts/wrong-other.svg"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>'
+                    '<figure class="article-chart"><a href="/assets/charts/layout-demo-evidence.svg"><img src="/assets/charts/layout-demo.svg" alt="Demo chart 2"></a></figure>',
+                ),
+                encoding="utf-8",
+            )
+            rc, rep = run_checker(str(p_mismatch), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             mismatches_320 = [e for e in rep["errors"] if "MISMATCHED_FIGURE_LINK (f320)" in e]
             check(
                 "V22_mismatched_figure_link_target_fails",
@@ -628,18 +703,32 @@ img{max-width:100%;height:auto}
                 f"rc={rc}, mismatches_320={len(mismatches_320)}",
             )
 
-            # 26. Hidden figure link + unloaded broken image -> MUST FAIL
-            lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px;font-family:sans-serif}
-img{max-width:100%;height:auto}
-</style></head><body><div class="article-content">
-<figure class="article-chart"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"><a href="/assets/charts/layout-demo.svg" style="display:none">Hidden link</a></figure>
-<figure class="article-chart"><a href="/assets/charts/does-not-exist.svg"><img src="/assets/charts/does-not-exist.svg" alt="Broken chart"></a></figure>
-</div></body></html>""",
+            # 26. Hidden figure link + unloaded corrupt image (present in both source & _site with matching SHA) -> MUST FAIL
+            corrupt_svg = "not valid svg payload"
+            (td / "assets" / "charts" / "corrupt-chart.svg").write_text(corrupt_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "corrupt-chart.svg").write_text(corrupt_svg, encoding="utf-8")
+            p_unloaded, _ = make_post(
+                td,
+                "layout-unloaded",
+                "Unloaded image test. [Hidden link](/assets/charts/layout-demo.svg)\n\n"
+                "![Demo](/assets/charts/layout-demo.svg)\n\n"
+                "[![Broken](/assets/charts/corrupt-chart.svg)](/assets/charts/corrupt-chart.svg)\n",
+                svg_text=None,
+            )
+            unloaded_html = site_dir / "2026" / "12" / "30" / "layout-unloaded" / "index.html"
+            unloaded_html.parent.mkdir(parents=True, exist_ok=True)
+            unloaded_html.write_text(
+                render_layout_html(
+                    "Fixture layout-unloaded",
+                    '<p>Unloaded image test.</p>'
+                    '<figure class="article-chart"><img src="/assets/charts/layout-demo.svg" alt="Demo chart">'
+                    '<a href="/assets/charts/layout-demo.svg" style="display:none">Hidden link</a></figure>'
+                    '<figure class="article-chart"><a href="/assets/charts/corrupt-chart.svg">'
+                    '<img src="/assets/charts/corrupt-chart.svg" alt="Broken chart"></a></figure>',
+                ),
                 encoding="utf-8",
             )
-            rc, rep = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            rc, rep = run_checker(str(p_unloaded), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             check(
                 "V22_hidden_link_and_unloaded_image_fail",
                 rc == 1
@@ -649,18 +738,17 @@ img{max-width:100%;height:auto}
             )
 
             # 27. Clean positive control: wrapped table + visible matching figure link + loaded image -> MUST PASS
-            lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px;font-family:sans-serif}
-img{max-width:100%;height:auto}
-table{border-collapse:collapse;width:100%}
-</style></head><body><div class="article-content">
-<table style="overflow-wrap:anywhere"><tr><td>Scope</td><td><code>VERY_LONG_UNBROKEN_CONFIGURATION_IDENTIFIER_VALUE_THAT_OVERFLOWS_390PX_VIEWPORTS</code></td></tr></table>
-<figure class="article-chart"><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>
-</div></body></html>""",
+            lay_tbl_ok_html.write_text(
+                render_layout_html(
+                    "Fixture layout-table-ok",
+                    '<table style="overflow-wrap:anywhere"><thead><tr><th>Scope</th><th>Identifier</th></tr></thead>'
+                    '<tbody><tr><td>Local</td><td><code>VERY_LONG_UNBROKEN_CONFIGURATION_IDENTIFIER_VALUE_THAT_OVERFLOWS_390PX_VIEWPORTS</code></td></tr></tbody></table>'
+                    '<figure class="article-chart"><a href="/assets/charts/layout-table-demo.svg"><img src="/assets/charts/layout-table-demo.svg" alt="Demo chart"></a></figure>',
+                    extra_css="table{border-collapse:collapse;width:100%}",
+                ),
                 encoding="utf-8",
             )
-            rc, rep = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            rc, rep = run_checker(str(p_lay_tbl_ok), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             vps = rep.get("layout_check", {}).get("viewports", {})
             check(
                 "V22_built_page_clean_320_390_1280_passes",
@@ -853,7 +941,17 @@ table{border-collapse:collapse;width:100%}
             )
 
             # 36. Thread #7: Verified claim mentioning UNVERIFIED/CONTRADICTED in claim prose -> MUST PASS
-            p_prose, _ = make_post(td, "blocking-word-in-prose", f"Valid [Doc](http://127.0.0.1:{port}/ok).\n", svg_a)
+            # Updated under v2.5.0 (Finding 2): partial run (--manifest + --check-links without --check-layout)
+            # passes with PARTIAL_PASSED and publication_authorized=False; full run with --check-layout + --require-publish
+            # authorizes publication.
+            (td / "assets" / "charts" / "blocking-word-in-prose.svg").write_text(demo_svg, encoding="utf-8")
+            p_prose, _ = make_post(
+                td,
+                "blocking-word-in-prose",
+                f"Valid [Doc](http://127.0.0.1:{port}/ok).\n\n"
+                "[![Chart](/assets/charts/blocking-word-in-prose.svg)](/assets/charts/blocking-word-in-prose.svg)\n",
+                svg_text=None,
+            )
             mf_prose = get_manifest_block(td, p_prose)
             a_prose = td / "blocking-word-prose-assess.md"
             a_prose.write_text(
@@ -879,20 +977,40 @@ table{border-collapse:collapse;width:100%}
 """,
                 encoding="utf-8",
             )
-            rc, rep = run_checker(str(p_prose), "--repo-root", str(td), "--manifest", str(a_prose), "--check-links")
+            rc_part, rep_part = run_checker(str(p_prose), "--repo-root", str(td), "--manifest", str(a_prose), "--check-links")
+            (site_dir / "assets" / "charts" / "blocking-word-in-prose.svg").write_text(demo_svg, encoding="utf-8")
+            prose_html = site_dir / "2026" / "12" / "30" / "blocking-word-in-prose" / "index.html"
+            prose_html.parent.mkdir(parents=True, exist_ok=True)
+            prose_html.write_text(
+                render_layout_html(
+                    "Fixture blocking-word-in-prose",
+                    f'<p>Valid <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    '<p><a href="/assets/charts/blocking-word-in-prose.svg"><img src="/assets/charts/blocking-word-in-prose.svg" alt="Chart"></a></p>',
+                ),
+                encoding="utf-8",
+            )
+            rc, rep = run_checker(
+                str(p_prose), "--repo-root", str(td), "--manifest", str(a_prose),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
             check(
                 "PR1456_07_blocking_word_in_verified_claim_prose_passes",
-                rc == 0 and not rep["errors"] and rep.get("publication_authorized") is True,
-                f"rc={rc}, errors={rep['errors'][:2]}",
+                rc_part == 0
+                and rep_part.get("status") == "PARTIAL_PASSED"
+                and rep_part.get("publication_authorized") is False
+                and rc == 0
+                and not rep["errors"]
+                and rep.get("publication_authorized") is True,
+                f"rc_partial={rc_part}, rc_full={rc}, errors={rep['errors'][:2]}",
             )
 
             # 37. Thread #8: Ancestor opacity:0 hides figure and link -> MUST FAIL
             lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px}img{max-width:100%;height:auto}
-</style></head><body><div class="article-content">
-<div style="opacity:0"><figure class="article-chart"><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="Hidden chart"></a></figure></div>
-</div></body></html>""",
+                render_layout_html(
+                    "Fixture layout-demo",
+                    '<p>Layout test post.</p>'
+                    '<div style="opacity:0"><figure class="article-chart"><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="Hidden chart"></a></figure></div>',
+                ),
                 encoding="utf-8",
             )
             rc, rep = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
@@ -905,22 +1023,23 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
             )
 
             # 38. Thread #9 & Codex C: Markdown inline chart (p > img) discovered; missing link fails, linked passes
-            lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px}img{max-width:100%;height:auto}
-</style></head><body><div class="article-content">
-<p><img src="/assets/charts/layout-demo.svg" alt="Markdown chart"></p>
-</div></body></html>""",
+            p_md_unlinked, _ = make_post(td, "md-unlinked", "Layout test post.\n\n![Markdown chart](/assets/charts/layout-demo.svg)\n", svg_text=None)
+            md_unlinked_html = site_dir / "2026" / "12" / "30" / "md-unlinked" / "index.html"
+            md_unlinked_html.parent.mkdir(parents=True, exist_ok=True)
+            md_unlinked_html.write_text(
+                render_layout_html(
+                    "Fixture md-unlinked",
+                    '<p>Layout test post.</p><p><img src="/assets/charts/layout-demo.svg" alt="Markdown chart"></p>',
+                ),
                 encoding="utf-8",
             )
-            rc_md_fail, rep_md_fail = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            rc_md_fail, rep_md_fail = run_checker(str(p_md_unlinked), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             figs_md = len(rep_md_fail.get("layout_check", {}).get("viewports", {}).get("f320", {}).get("figures", []))
             lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px}img{max-width:100%;height:auto}
-</style></head><body><div class="article-content">
-<p><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="Markdown chart"></a></p>
-</div></body></html>""",
+                render_layout_html(
+                    "Fixture layout-demo",
+                    '<p>Layout test post.</p><p><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="Markdown chart"></a></p>',
+                ),
                 encoding="utf-8",
             )
             rc_md_pass, rep_md_pass = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
@@ -935,24 +1054,38 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
             )
 
             # 39. Thread #10: Valid href with ?query and #fragment passes; mismatched href with fragment still fails
-            lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px}img{max-width:100%;height:auto}
-</style></head><body><div class="article-content">
-<figure class="article-chart"><a href="/assets/charts/layout-demo.svg?v=2#details"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>
-</div></body></html>""",
+            p_qf_ok, _ = make_post(
+                td,
+                "qf-ok",
+                "Query fragment test.\n\n[![Demo chart](/assets/charts/layout-demo.svg)](/assets/charts/layout-demo.svg?v=2#details)\n",
+                svg_text=None,
+            )
+            qf_ok_html = site_dir / "2026" / "12" / "30" / "qf-ok" / "index.html"
+            qf_ok_html.parent.mkdir(parents=True, exist_ok=True)
+            qf_ok_html.write_text(
+                render_layout_html(
+                    "Fixture qf-ok",
+                    '<p>Query fragment test.</p><figure class="article-chart"><a href="/assets/charts/layout-demo.svg?v=2#details"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>',
+                ),
                 encoding="utf-8",
             )
-            rc_qf_ok, rep_qf_ok = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
-            lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px}img{max-width:100%;height:auto}
-</style></head><body><div class="article-content">
-<figure class="article-chart"><a href="/assets/charts/wrong-other.svg?v=2#details"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>
-</div></body></html>""",
+            rc_qf_ok, rep_qf_ok = run_checker(str(p_qf_ok), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            p_qf_bad, _ = make_post(
+                td,
+                "qf-bad",
+                "Query fragment bad.\n\n[![Demo chart](/assets/charts/layout-demo.svg)](/assets/charts/wrong-other.svg?v=2#details)\n",
+                svg_text=None,
+            )
+            qf_bad_html = site_dir / "2026" / "12" / "30" / "qf-bad" / "index.html"
+            qf_bad_html.parent.mkdir(parents=True, exist_ok=True)
+            qf_bad_html.write_text(
+                render_layout_html(
+                    "Fixture qf-bad",
+                    '<p>Query fragment bad.</p><figure class="article-chart"><a href="/assets/charts/wrong-other.svg?v=2#details"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>',
+                ),
                 encoding="utf-8",
             )
-            rc_qf_bad, rep_qf_bad = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            rc_qf_bad, rep_qf_bad = run_checker(str(p_qf_bad), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             check(
                 "PR1456_10_figure_link_query_and_fragment_handling",
                 rc_qf_ok == 0
@@ -964,11 +1097,10 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
 
             # 40. Thread #11: Stale built HTML older than post source -> MUST FAIL with STALE_BUILD
             lay_html.write_text(
-                """<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:12px}img{max-width:100%;height:auto}
-</style></head><body><div class="article-content">
-<figure class="article-chart"><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>
-</div></body></html>""",
+                render_layout_html(
+                    "Fixture layout-demo",
+                    '<p>Layout test post.</p><figure class="article-chart"><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="Demo chart"></a></figure>',
+                ),
                 encoding="utf-8",
             )
             old_ts = p_lay.stat().st_mtime - 60
@@ -1024,13 +1156,41 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
                 f"rc={rc_mal}, errors={rep_mal['errors'][:2]}",
             )
 
-            # 43. Section 4: Valid REVISE never signals publication approval; --require-publish fails closed on REVISE
+            # 43. Section 4 & Finding 2: Valid REVISE never authorizes publication; --require-publish fails closed
+            # on BOTH REVISE AND incomplete runs (omitting --check-layout), and only authorizes when all mandatory checks pass.
+            (td / "assets" / "charts" / "clean-ok-full.svg").write_text(demo_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "clean-ok-full.svg").write_text(demo_svg, encoding="utf-8")
+            p_ok_full, _ = make_post(
+                td,
+                "clean-ok-full",
+                f"Valid [Doc](http://127.0.0.1:{port}/ok) and [Redirect](http://127.0.0.1:{port}/redirect-ok).\n\n"
+                f"## References\n\n1. [Doc](http://127.0.0.1:{port}/ok)\n\n"
+                "[![Chart](/assets/charts/clean-ok-full.svg)](/assets/charts/clean-ok-full.svg)\n",
+                svg_text=None,
+            )
+            a_ok_full = init_assessment(td, p_ok_full, verdict="PUBLISH", status_row="✅ VERIFIED-RECORDED")
+            ok_html = site_dir / "2026" / "12" / "30" / "clean-ok-full" / "index.html"
+            ok_html.parent.mkdir(parents=True, exist_ok=True)
+            ok_html.write_text(
+                render_layout_html(
+                    "Fixture clean-ok-full",
+                    f'<p>Valid <a href="http://127.0.0.1:{port}/ok">Doc</a> and '
+                    f'<a href="http://127.0.0.1:{port}/redirect-ok">Redirect</a>.</p>'
+                    f'<h2>References</h2><ol><li><a href="http://127.0.0.1:{port}/ok">Doc</a></li></ol>'
+                    '<p><a href="/assets/charts/clean-ok-full.svg"><img src="/assets/charts/clean-ok-full.svg" alt="Chart"></a></p>',
+                ),
+                encoding="utf-8",
+            )
             rc_rev_plain, rep_rev_plain = run_checker(str(p_rev), "--repo-root", str(td), "--manifest", str(a_rev), "--check-links")
             rc_rev_req, rep_rev_req = run_checker(
                 str(p_rev), "--repo-root", str(td), "--manifest", str(a_rev), "--check-links", "--require-publish"
             )
-            rc_pub_req, rep_pub_req = run_checker(
-                str(p_ok), "--repo-root", str(td), "--manifest", str(a_ok), "--check-links", "--require-publish"
+            rc_pub_inc, rep_pub_inc = run_checker(
+                str(p_ok_full), "--repo-root", str(td), "--manifest", str(a_ok_full), "--check-links", "--require-publish"
+            )
+            rc_pub_full, rep_pub_full = run_checker(
+                str(p_ok_full), "--repo-root", str(td), "--manifest", str(a_ok_full),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
             )
             check(
                 "PR1456_S4_revise_never_authorizes_publish_and_require_publish_enforces",
@@ -1040,10 +1200,14 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
                 and rep_rev_plain.get("publication_status") == "BLOCKED_REVISE"
                 and rc_rev_req == 1
                 and any("PUBLICATION_NOT_AUTHORIZED" in e for e in rep_rev_req["errors"])
-                and rc_pub_req == 0
-                and rep_pub_req.get("publication_authorized") is True
-                and rep_pub_req.get("publication_status") == "AUTHORIZED_FOR_PUBLISH",
-                f"rev_status={rep_rev_plain.get('status')}, rev_auth={rep_rev_plain.get('publication_authorized')}, rc_rev_req={rc_rev_req}, rc_pub_req={rc_pub_req}",
+                and rc_pub_inc == 1
+                and rep_pub_inc.get("publication_authorized") is False
+                and rep_pub_inc.get("publication_status") == "BLOCKED_INCOMPLETE"
+                and any("INCOMPLETE_VERIFICATION" in e for e in rep_pub_inc["errors"])
+                and rc_pub_full == 0
+                and rep_pub_full.get("publication_authorized") is True
+                and rep_pub_full.get("publication_status") == "AUTHORIZED_FOR_PUBLISH",
+                f"rev_status={rep_rev_plain.get('status')}, rc_inc={rc_pub_inc}, rc_full={rc_pub_full}",
             )
 
             # 44. Thread #1: Copy-paste-safe documented command executes in sh without truncation
@@ -1067,13 +1231,16 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
             cp_html.parent.mkdir(parents=True)
             (cp_dir / "_site" / "assets" / "images").mkdir(parents=True)
             (cp_dir / "_site" / "assets" / "images" / "hero.svg").write_text(svg_a, encoding="utf-8")
-            cp_html.write_text("<!doctype html><html><body><div class=\"article-content\"><p>OK</p></div></body></html>", encoding="utf-8")
+            cp_html.write_text(
+                render_layout_html("CP", f'<p>See <a href="http://127.0.0.1:{port}/ok">OK</a>.</p>'),
+                encoding="utf-8",
+            )
             orig_size = cp_post.stat().st_size
             sh_proc = subprocess.run(
                 [
                     "sh",
                     "-c",
-                    f'python3 "{CHECKER}" --manifest path/to/private-assessment.md _posts/2026-12-30-sample.md --check-links --check-layout',
+                    f'python3 "{CHECKER}" --manifest path/to/private-assessment.md _posts/2026-12-30-sample.md --check-links --check-layout --require-publish',
                 ],
                 cwd=str(cp_dir),
                 capture_output=True,
@@ -1088,7 +1255,25 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
             # ── Independent adversarial review regression tests (HIGH #1–#5, MEDIUM #6–#13, MINOR #14/#18) ──
 
             # 45. ADV #1: Escaped pipes (`\|`) in Section B neither bypass blocking status nor false-reject prose
-            p_ep, _ = make_post(td, "escaped-pipe", f"Valid [Doc](http://127.0.0.1:{port}/ok).\n", svg_a)
+            (td / "assets" / "charts" / "escaped-pipe.svg").write_text(demo_svg, encoding="utf-8")
+            p_ep, _ = make_post(
+                td,
+                "escaped-pipe",
+                f"Valid [Doc](http://127.0.0.1:{port}/ok).\n\n"
+                "[![Chart](/assets/charts/escaped-pipe.svg)](/assets/charts/escaped-pipe.svg)\n",
+                svg_text=None,
+            )
+            (site_dir / "assets" / "charts" / "escaped-pipe.svg").write_text(demo_svg, encoding="utf-8")
+            ep_html = site_dir / "2026" / "12" / "30" / "escaped-pipe" / "index.html"
+            ep_html.parent.mkdir(parents=True, exist_ok=True)
+            ep_html.write_text(
+                render_layout_html(
+                    "Fixture escaped-pipe",
+                    f'<p>Valid <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    '<p><a href="/assets/charts/escaped-pipe.svg"><img src="/assets/charts/escaped-pipe.svg" alt="Chart"></a></p>',
+                ),
+                encoding="utf-8",
+            )
             mf_ep = get_manifest_block(td, p_ep)
             a_ep_bypass = td / "ep-bypass.md"
             a_ep_bypass.write_text(
@@ -1107,14 +1292,20 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
                 encoding="utf-8",
             )
             rc_ep_b, rep_ep_b = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_ep_bypass), "--check-links")
-            rc_ep_ok, rep_ep_ok = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_ep_ok), "--check-links")
+            rc_ep_part, rep_ep_part = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_ep_ok), "--check-links")
+            rc_ep_ok, rep_ep_ok = run_checker(
+                str(p_ep), "--repo-root", str(td), "--manifest", str(a_ep_ok),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
             check(
                 "ADV_01_escaped_pipes_no_bypass_and_no_false_rejection",
                 rc_ep_b == 1
                 and any("BLOCKING_STATUS_IN_PUBLISH" in e for e in rep_ep_b["errors"])
+                and rc_ep_part == 0
+                and rep_ep_part.get("publication_authorized") is False
                 and rc_ep_ok == 0
                 and rep_ep_ok.get("publication_authorized") is True,
-                f"rc_bypass={rc_ep_b}, rc_ok={rc_ep_ok}",
+                f"rc_bypass={rc_ep_b}, rc_partial={rc_ep_part}, rc_full={rc_ep_ok}",
             )
 
             # 46. ADV #2: Data row containing 'Status' and duplicate Status columns both fail closed
@@ -1231,19 +1422,24 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
                 encoding="utf-8",
             )
             (site_dir / "assets" / "charts" / "stale-asset-demo.svg").write_text(demo_svg, encoding="utf-8")
-            p_sha_lay, _ = make_post(td, "sha-stale", "![Chart](/assets/charts/stale-asset-demo.svg)\n", svg_text=None)
+            p_sha_lay, _ = make_post(td, "sha-stale", "[![C](/assets/charts/stale-asset-demo.svg)](/assets/charts/stale-asset-demo.svg)\n", svg_text=None)
             sha_html = site_dir / "2026" / "12" / "30" / "sha-stale" / "index.html"
             sha_html.parent.mkdir(parents=True, exist_ok=True)
             sha_html.write_text(
-                '<!doctype html><html><body><div class="article-content"><p><a href="/assets/charts/stale-asset-demo.svg"><img src="/assets/charts/stale-asset-demo.svg" alt="C"></a></p></div></body></html>',
+                render_layout_html(
+                    "Fixture sha-stale",
+                    '<p><a href="/assets/charts/stale-asset-demo.svg"><img src="/assets/charts/stale-asset-demo.svg" alt="C"></a></p>',
+                ),
                 encoding="utf-8",
             )
             rc_sha_stale, rep_sha_stale = run_checker(str(p_sha_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             # Single-axis overflow-x: hidden with width: 0
             lay_html.write_text(
-                '<!doctype html><html><head><style>body{margin:0}img{max-width:100%;height:auto}</style></head><body><div class="article-content">'
-                '<div style="overflow-x:hidden;width:0"><figure class="article-chart"><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="C"></a></figure></div>'
-                '</div></body></html>',
+                render_layout_html(
+                    "Fixture layout-demo",
+                    '<p>Layout test post.</p>'
+                    '<div style="overflow-x:hidden;width:0"><figure class="article-chart"><a href="/assets/charts/layout-demo.svg"><img src="/assets/charts/layout-demo.svg" alt="C"></a></figure></div>',
+                ),
                 encoding="utf-8",
             )
             rc_ox, rep_ox = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
@@ -1286,19 +1482,35 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
 
             # 53. ADV #14 & #18: Non-image same-stem link (.txt) rejected; bare \u2139 (without \ufe0f) accepted
             (site_dir / "assets" / "charts" / "layout-demo.txt").write_text("not an image", encoding="utf-8")
-            lay_html.write_text(
-                '<!doctype html><html><head><style>body{margin:0}img{max-width:100%;height:auto}</style></head><body><div class="article-content">'
-                '<figure class="article-chart"><a href="/assets/charts/layout-demo.txt"><img src="/assets/charts/layout-demo.svg" alt="C"></a></figure>'
-                '</div></body></html>',
+            p_txt_lnk, _ = make_post(
+                td,
+                "layout-txt-lnk",
+                "Non-image target test.\n\n[![C](/assets/charts/layout-demo.svg)](/assets/charts/layout-demo.txt)\n",
+                svg_text=None,
+            )
+            txt_lnk_html = site_dir / "2026" / "12" / "30" / "layout-txt-lnk" / "index.html"
+            txt_lnk_html.parent.mkdir(parents=True, exist_ok=True)
+            txt_lnk_html.write_text(
+                render_layout_html(
+                    "Fixture layout-txt-lnk",
+                    '<p>Non-image target test.</p>'
+                    '<figure class="article-chart"><a href="/assets/charts/layout-demo.txt"><img src="/assets/charts/layout-demo.svg" alt="C"></a></figure>',
+                ),
                 encoding="utf-8",
             )
-            rc_txt_lnk, rep_txt_lnk = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            rc_txt_lnk, rep_txt_lnk = run_checker(str(p_txt_lnk), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             a_bare_em = init_assessment(td, p_ep, verdict="PUBLISH", status_row="\u2139 OPINION-BOUNDED")
-            rc_be, rep_be = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_bare_em), "--check-links")
+            rc_be_part, rep_be_part = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_bare_em), "--check-links")
+            rc_be, rep_be = run_checker(
+                str(p_ep), "--repo-root", str(td), "--manifest", str(a_bare_em),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
             check(
                 "ADV_14_18_non_image_stem_rejected_and_bare_emoji_accepted",
                 rc_txt_lnk == 1
                 and any("MISMATCHED_FIGURE_LINK" in e for e in rep_txt_lnk["errors"])
+                and rc_be_part == 0
+                and rep_be_part.get("publication_authorized") is False
                 and rc_be == 0
                 and rep_be.get("publication_authorized") is True,
                 f"rc_txt={rc_txt_lnk}, rc_bare_emoji={rc_be}",
@@ -1362,7 +1574,7 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
 
             # 56. R2 HIGH #4: 4-space indented fences are NOT fences; unclosed fences fail closed in posts & assessments
             p_ind, _ = make_post(
-                td, "indented-fence", f"    ```text\n[Broken](http://127.0.0.1:{port}/missing-ind)\n", svg_a
+                td, "indented-fence", f"    ```text\n\n[Broken](http://127.0.0.1:{port}/missing-ind)\n", svg_a
             )
             rc_ind, rep_ind = run_checker(str(p_ind), "--repo-root", str(td), "--check-links")
             p_unc, _ = make_post(td, "unclosed-fence", "```text\nunclosed block\n", svg_a)
@@ -1432,24 +1644,39 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
             )
 
             # 59. R2 MEDIUM #4 & #5: Missing built hero asset triggers STALE_BUILD; &amp; in query string unescaped cleanly
-            lay_html.write_text(
-                '<!doctype html><html><head><style>body{margin:0}img{max-width:100%;height:auto}</style></head><body><div class="article-content">'
-                '<figure class="article-chart"><a href="/assets/charts/layout-demo.svg?x=1&amp;y=2"><img src="/assets/charts/layout-demo.svg" alt="C"></a></figure>'
-                '</div></body></html>',
+            p_amp, _ = make_post(
+                td,
+                "layout-amp",
+                "Ampersand query test.\n\n[![C](/assets/charts/layout-demo.svg)](/assets/charts/layout-demo.svg?x=1&y=2)\n",
+                svg_text=None,
+            )
+            amp_html = site_dir / "2026" / "12" / "30" / "layout-amp" / "index.html"
+            amp_html.parent.mkdir(parents=True, exist_ok=True)
+            amp_html.write_text(
+                render_layout_html(
+                    "Fixture layout-amp",
+                    '<p>Ampersand query test.</p>'
+                    '<figure class="article-chart"><a href="/assets/charts/layout-demo.svg?x=1&amp;y=2"><img src="/assets/charts/layout-demo.svg" alt="C"></a></figure>',
+                ),
                 encoding="utf-8",
             )
-            rc_amp, rep_amp = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            rc_amp, rep_amp = run_checker(str(p_amp), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
             amp_href = rep_amp.get("layout_check", {}).get("viewports", {}).get("f320", {}).get("figures", [{}])[0].get("links", [{}])[0].get("href", "")
             # Now remove hero.svg from _site and confirm STALE_BUILD fires even though index.html is fresh
             (site_dir / "assets" / "images" / "hero.svg").unlink()
-            rc_mhero, rep_mhero = run_checker(str(p_lay), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            rc_mhero, rep_mhero = run_checker(str(p_amp), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            # Restore hero.svg in _site for subsequent layout tests
+            (site_dir / "assets" / "images" / "hero.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"></svg>',
+                encoding="utf-8",
+            )
             check(
                 "R2_06_unescaped_query_amp_and_missing_built_hero_stale",
                 rc_amp == 0
                 and amp_href == "/assets/charts/layout-demo.svg?x=1&y=2"
                 and rc_mhero == 1
                 and any("STALE_BUILD" in e for e in rep_mhero["errors"]),
-                f"rc_amp={rc_amp}, amp_href={amp_href}, rc_mhero={rc_mhero}",
+                f"rc_amp={rc_amp}, amp_href={amp_href}, rc_mhero={rc_mhero}, amp_errs={rep_amp['errors'][:2]}",
             )
 
             # ── Round 3 independent adversarial review regression tests (60–62) ──
@@ -1470,14 +1697,20 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
                 encoding="utf-8",
             )
             rc_sdb, rep_sdb = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_sd_b), "--check-links")
-            rc_sdok, rep_sdok = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_sd_ok), "--check-links")
+            rc_sd_part, rep_sd_part = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_sd_ok), "--check-links")
+            rc_sdok, rep_sdok = run_checker(
+                str(p_ep), "--repo-root", str(td), "--manifest", str(a_sd_ok),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
             check(
                 "R3_01_single_dash_gfm_separators_neg_and_pos",
                 rc_sdb == 1
                 and any("BLOCKING_STATUS_IN_PUBLISH" in e for e in rep_sdb["errors"])
+                and rc_sd_part == 0
+                and rep_sd_part.get("publication_authorized") is False
                 and rc_sdok == 0
                 and rep_sdok.get("publication_authorized") is True,
-                f"rc_bypass={rc_sdb}, rc_ok={rc_sdok}",
+                f"rc_bypass={rc_sdb}, rc_partial={rc_sd_part}, rc_full={rc_sdok}",
             )
 
             # 61. R3 HIGH #2 & MEDIUM #4: Any trailing verdict qualifier fails closed; underscore bold `__Final recommendation:__` parsed
@@ -1524,6 +1757,810 @@ body{margin:0;padding:12px}img{max-width:100%;height:auto}
                 and rc_fm == 1
                 and any("STALE_VERDICT" in e for e in rep_fm["errors"]),
                 f"rc_dup_ref={rc_dr}, rc_fenced_mf={rc_fm}",
+            )
+
+            # ── Codex v2.5.0 independent findings regression tests (Findings 1–4, 63–72) ──
+
+            # 63. Finding 1 (Case A): Separate full-size link target [![Chart](linked.svg)](linked-full.svg)
+            # MUST be recorded in SHA-256 manifest and mutating ONLY linked-full.svg MUST return STALE_VERDICT.
+            linked_svg = (
+                '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400">'
+                '<rect width="960" height="400" fill="#f3efe4"/><text x="20" y="40">Thumb</text></svg>'
+            )
+            linked_full_svg = (
+                '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400">'
+                '<rect width="960" height="400" fill="#f3efe4"/><text x="20" y="40">Full v1</text></svg>'
+            )
+            linked_full_v2 = (
+                '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400">'
+                '<rect width="960" height="400" fill="#f3efe4"/><text x="20" y="40">Full v2 mutated</text></svg>'
+            )
+            (td / "assets" / "charts" / "c1-linked.svg").write_text(linked_svg, encoding="utf-8")
+            (td / "assets" / "charts" / "c1-linked-full.svg").write_text(linked_full_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "c1-linked.svg").write_text(linked_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "c1-linked-full.svg").write_text(linked_full_svg, encoding="utf-8")
+            p_c1a, _ = make_post(
+                td,
+                "c1-linked",
+                f"See [Doc](http://127.0.0.1:{port}/ok).\n\n"
+                "[![Chart](/assets/charts/c1-linked.svg)](/assets/charts/c1-linked-full.svg)\n",
+                svg_text=None,
+            )
+            a_c1a = init_assessment(td, p_c1a, verdict="PUBLISH")
+            c1a_html = site_dir / "2026" / "12" / "30" / "c1-linked" / "index.html"
+            c1a_html.parent.mkdir(parents=True, exist_ok=True)
+            c1a_html.write_text(
+                render_layout_html(
+                    "Fixture c1-linked",
+                    f'<p>See <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    '<p><a href="/assets/charts/c1-linked-full.svg"><img src="/assets/charts/c1-linked.svg" alt="Chart"></a></p>',
+                ),
+                encoding="utf-8",
+            )
+            rc_c1a_ok, rep_c1a_ok = run_checker(
+                str(p_c1a), "--repo-root", str(td), "--manifest", str(a_c1a),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            c1a_refs = {a["ref"] for a in rep_c1a_ok["current_manifest"]["assets"]}
+            # Now mutate ONLY the separate full-size target and rebuild _site
+            (td / "assets" / "charts" / "c1-linked-full.svg").write_text(linked_full_v2, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "c1-linked-full.svg").write_text(linked_full_v2, encoding="utf-8")
+            os.utime(c1a_html, None)
+            rc_c1a_mut, rep_c1a_mut = run_checker(
+                str(p_c1a), "--repo-root", str(td), "--manifest", str(a_c1a),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            check(
+                "V25_F1A_separate_fullsize_target_in_manifest_and_stale_on_mutation",
+                rc_c1a_ok == 0
+                and rep_c1a_ok.get("publication_authorized") is True
+                and {"/assets/charts/c1-linked.svg", "/assets/charts/c1-linked-full.svg"}.issubset(c1a_refs)
+                and rc_c1a_mut == 1
+                and rep_c1a_mut.get("publication_authorized") is False
+                and any("STALE_VERDICT (illustration modified" in e and "c1-linked-full.svg" in e for e in rep_c1a_mut["errors"]),
+                f"rc_ok={rc_c1a_ok}, rc_mut={rc_c1a_mut}, refs={sorted(c1a_refs)}",
+            )
+
+            # 64. Finding 1 (Case B): Nested reference-style image [![Chart][fig]](/assets/charts/c1-nested.svg)
+            # plus shortcut reference image ![fig2] MUST be in manifest; mutating or removing invalidates assessment.
+            (td / "assets" / "charts" / "c1-nested.svg").write_text(linked_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "c1-nested.svg").write_text(linked_svg, encoding="utf-8")
+            (td / "assets" / "charts" / "c1-shortcut.svg").write_text(linked_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "c1-shortcut.svg").write_text(linked_svg, encoding="utf-8")
+            p_c1b, _ = make_post(
+                td,
+                "c1-nested",
+                f"See [Doc](http://127.0.0.1:{port}/ok).\n\n"
+                "[![Chart][fig]](/assets/charts/c1-nested.svg)\n\n"
+                "[![Shortcut][fig2]](/assets/charts/c1-shortcut.svg)\n\n"
+                '[fig]: /assets/charts/c1-nested.svg "Chart"\n'
+                '[fig2]: /assets/charts/c1-shortcut.svg "Shortcut"\n',
+                svg_text=None,
+            )
+            a_c1b = init_assessment(td, p_c1b, verdict="PUBLISH")
+            c1b_html = site_dir / "2026" / "12" / "30" / "c1-nested" / "index.html"
+            c1b_html.parent.mkdir(parents=True, exist_ok=True)
+            c1b_html.write_text(
+                render_layout_html(
+                    "Fixture c1-nested",
+                    f'<p>See <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    '<p><a href="/assets/charts/c1-nested.svg"><img src="/assets/charts/c1-nested.svg" alt="Chart" title="Chart"></a></p>'
+                    '<p><a href="/assets/charts/c1-shortcut.svg"><img src="/assets/charts/c1-shortcut.svg" alt="Shortcut" title="Shortcut"></a></p>',
+                ),
+                encoding="utf-8",
+            )
+            rc_c1b_ok, rep_c1b_ok = run_checker(
+                str(p_c1b), "--repo-root", str(td), "--manifest", str(a_c1b),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            c1b_refs = {a["ref"] for a in rep_c1b_ok["current_manifest"]["assets"]}
+            (td / "assets" / "charts" / "c1-nested.svg").write_text(linked_full_v2, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "c1-nested.svg").write_text(linked_full_v2, encoding="utf-8")
+            os.utime(c1b_html, None)
+            rc_c1b_mut, rep_c1b_mut = run_checker(
+                str(p_c1b), "--repo-root", str(td), "--manifest", str(a_c1b),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            check(
+                "V25_F1B_nested_reference_images_in_manifest_and_stale_on_mutation",
+                rc_c1b_ok == 0
+                and rep_c1b_ok.get("publication_authorized") is True
+                and {"/assets/charts/c1-nested.svg", "/assets/charts/c1-shortcut.svg"}.issubset(c1b_refs)
+                and rc_c1b_mut == 1
+                and rep_c1b_mut.get("publication_authorized") is False
+                and any("STALE_VERDICT (illustration modified" in e and "c1-nested.svg" in e for e in rep_c1b_mut["errors"]),
+                f"rc_ok={rc_c1b_ok}, rc_mut={rc_c1b_mut}, refs={sorted(c1b_refs)}",
+            )
+
+            # 65. Finding 2 (Case A & B): --require-publish MUST fail closed when --check-layout OR --check-links
+            # OR --manifest is omitted, and partial dev checks without --require-publish MUST NOT authorize publish.
+            (td / "assets" / "charts" / "c2-unlinked.svg").write_text(demo_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "c2-unlinked.svg").write_text(demo_svg, encoding="utf-8")
+            p_c2_lay, _ = make_post(
+                td, "c2-unlinked", f"See [Doc](http://127.0.0.1:{port}/ok).\n\n![Chart](/assets/charts/c2-unlinked.svg)\n", svg_text=None
+            )
+            a_c2_lay = init_assessment(td, p_c2_lay, verdict="PUBLISH")
+            c2_lay_html = site_dir / "2026" / "12" / "30" / "c2-unlinked" / "index.html"
+            c2_lay_html.parent.mkdir(parents=True, exist_ok=True)
+            c2_lay_html.write_text(
+                render_layout_html(
+                    "Fixture c2-unlinked",
+                    f'<p>See <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    '<p><img src="/assets/charts/c2-unlinked.svg" alt="Chart"></p>',
+                ),
+                encoding="utf-8",
+            )
+            p_c2_403, _ = make_post(
+                td, "c2-403", f"See [Gated](http://127.0.0.1:{port}/forbidden).\n", svg_text=None
+            )
+            a_c2_403 = init_assessment(td, p_c2_403, verdict="PUBLISH")
+            c2_403_html = site_dir / "2026" / "12" / "30" / "c2-403" / "index.html"
+            c2_403_html.parent.mkdir(parents=True, exist_ok=True)
+            c2_403_html.write_text(
+                render_layout_html("Fixture c2-403", f'<p>See <a href="http://127.0.0.1:{port}/forbidden">Gated</a>.</p>'),
+                encoding="utf-8",
+            )
+            # Omit --check-layout on unlinked chart
+            rc_omit_lay, rep_omit_lay = run_checker(
+                str(p_c2_lay), "--repo-root", str(td), "--manifest", str(a_c2_lay), "--check-links", "--require-publish"
+            )
+            # Omit --check-links on 403 link
+            rc_omit_lnk, rep_omit_lnk = run_checker(
+                str(p_c2_403), "--repo-root", str(td), "--manifest", str(a_c2_403),
+                "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            # Omit --manifest with --require-publish
+            rc_omit_mf, rep_omit_mf = run_checker(
+                str(p_c2_lay), "--repo-root", str(td), "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            # Partial run without --require-publish -> rc=0 PARTIAL_PASSED, NEVER publication_authorized=True
+            rc_partial_dev, rep_partial_dev = run_checker(
+                str(p_c2_lay), "--repo-root", str(td), "--manifest", str(a_c2_lay), "--check-links"
+            )
+            check(
+                "V25_F2_incomplete_verification_never_authorizes_publish",
+                rc_omit_lay == 1
+                and rep_omit_lay.get("publication_authorized") is False
+                and rep_omit_lay.get("publication_status") == "BLOCKED_INCOMPLETE"
+                and any("INCOMPLETE_VERIFICATION" in e for e in rep_omit_lay["errors"])
+                and rc_omit_lnk == 1
+                and rep_omit_lnk.get("publication_authorized") is False
+                and rep_omit_lnk.get("publication_status") == "BLOCKED_INCOMPLETE"
+                and any("INCOMPLETE_VERIFICATION" in e for e in rep_omit_lnk["errors"])
+                and rc_omit_mf == 1
+                and rep_omit_mf.get("publication_authorized") is False
+                and any("INCOMPLETE_VERIFICATION" in e for e in rep_omit_mf["errors"])
+                and rc_partial_dev == 0
+                and rep_partial_dev.get("status") == "PARTIAL_PASSED"
+                and rep_partial_dev.get("publication_authorized") is False
+                and rep_partial_dev.get("publication_status") == "NOT_AUTHORIZED_INCOMPLETE",
+                f"rc_omit_lay={rc_omit_lay}, rc_omit_lnk={rc_omit_lnk}, rc_omit_mf={rc_omit_mf}, partial={rep_partial_dev.get('publication_status')}",
+            )
+
+            # 66. Finding 3 (Negative A): Substituting another article's HTML at the expected URL with fresh timestamp -> STALE_BUILD
+            p_c3_plain, _ = make_post(
+                td, "c3-plain", f"Plain article without diagrams. See [Doc](http://127.0.0.1:{port}/ok).\n", svg_text=None
+            )
+            a_c3_plain = init_assessment(td, p_c3_plain, verdict="PUBLISH")
+            c3_plain_html = site_dir / "2026" / "12" / "30" / "c3-plain" / "index.html"
+            c3_plain_html.parent.mkdir(parents=True, exist_ok=True)
+            plain_rendered = render_layout_html(
+                "Fixture c3-plain",
+                f'<p>Plain article without diagrams. See <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>',
+            )
+            c3_plain_html.write_text(plain_rendered, encoding="utf-8")
+            # Positive control first: genuinely diagram-free article passes with AUTHORIZED_FOR_PUBLISH
+            rc_c3_plain, rep_c3_plain = run_checker(
+                str(p_c3_plain), "--repo-root", str(td), "--manifest", str(a_c3_plain),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            # Substitute plain article HTML into c2-unlinked (which has an unlinked chart) with fresh timestamp
+            c2_lay_html.write_text(plain_rendered, encoding="utf-8")
+            os.utime(c2_lay_html, None)
+            rc_c3_swap, rep_c3_swap = run_checker(
+                str(p_c2_lay), "--repo-root", str(td), "--manifest", str(a_c2_lay),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            check(
+                "V25_F3A_cross_article_html_substitution_blocked_and_plain_passes",
+                rc_c3_plain == 0
+                and rep_c3_plain.get("publication_authorized") is True
+                and rc_c3_swap == 1
+                and rep_c3_swap.get("publication_authorized") is False
+                and any("HTML_SOURCE_MISMATCH" in e for e in rep_c3_swap["errors"]),
+                f"rc_plain={rc_c3_plain}, rc_swap={rc_c3_swap}, err={rep_c3_swap['errors'][:1]}",
+            )
+
+            # 67. Finding 3 (Negative B & C): Stale earlier revision of SAME article (same title, fresh timestamp,
+            # changed prose/heading) AND swapped diagram in built HTML -> BOTH rejected with STALE_BUILD (HTML_SOURCE_MISMATCH).
+            (td / "assets" / "charts" / "c3-same-rev.svg").write_text(demo_svg, encoding="utf-8")
+            p_c3_same, _ = make_post(
+                td,
+                "c3-same-rev",
+                f"## Revised Findings\n\nObserved latency fell after disabling cache warmups. See [Doc](http://127.0.0.1:{port}/ok).\n\n"
+                "[![Chart](/assets/charts/c3-same-rev.svg)](/assets/charts/c3-same-rev.svg)\n",
+                svg_text=None,
+            )
+            (site_dir / "assets" / "charts" / "c3-same-rev.svg").write_text(demo_svg, encoding="utf-8")
+            a_c3_same = init_assessment(td, p_c3_same, verdict="PUBLISH")
+            c3_same_html = site_dir / "2026" / "12" / "30" / "c3-same-rev" / "index.html"
+            c3_same_html.parent.mkdir(parents=True, exist_ok=True)
+            # Same title & matching diagram, but stale earlier heading + prose + fresh timestamp
+            c3_same_html.write_text(
+                render_layout_html(
+                    "Fixture c3-same-rev",
+                    f'<h2>Initial Draft</h2><p>Original benchmark numbers looked totally different before corrections. '
+                    f'See <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    '<p><a href="/assets/charts/c3-same-rev.svg"><img src="/assets/charts/c3-same-rev.svg" alt="Chart"></a></p>',
+                ),
+                encoding="utf-8",
+            )
+            rc_c3_stale_prose, rep_c3_stale_prose = run_checker(
+                str(p_c3_same), "--repo-root", str(td), "--manifest", str(a_c3_same),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            # Now match heading & prose, but swap diagram to wrong-other.svg (still linked to itself!)
+            c3_same_html.write_text(
+                render_layout_html(
+                    "Fixture c3-same-rev",
+                    f'<h2>Revised Findings</h2><p>Observed latency fell after disabling cache warmups. '
+                    f'See <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    '<p><a href="/assets/charts/wrong-other.svg"><img src="/assets/charts/wrong-other.svg" alt="Chart"></a></p>',
+                ),
+                encoding="utf-8",
+            )
+            rc_c3_swap_img, rep_c3_swap_img = run_checker(
+                str(p_c3_same), "--repo-root", str(td), "--manifest", str(a_c3_same),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            # Positive control: matching heading, typography (smart quotes / em-dash), and matching diagram -> PASS
+            c3_same_html.write_text(
+                render_layout_html(
+                    "Fixture c3-same-rev",
+                    f'<h2>Revised Findings</h2><p>Observed latency fell after disabling cache warmups. '
+                    f'See <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    '<p><a href="/assets/charts/c3-same-rev.svg"><img src="/assets/charts/c3-same-rev.svg" alt="Chart"></a></p>',
+                ),
+                encoding="utf-8",
+            )
+            rc_c3_same_ok, rep_c3_same_ok = run_checker(
+                str(p_c3_same), "--repo-root", str(td), "--manifest", str(a_c3_same),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            check(
+                "V25_F3B_same_article_stale_prose_and_swapped_diagram_blocked",
+                rc_c3_stale_prose == 1
+                and any("HTML_SOURCE_MISMATCH" in e for e in rep_c3_stale_prose["errors"])
+                and rc_c3_swap_img == 1
+                and any("HTML_SOURCE_MISMATCH" in e for e in rep_c3_swap_img["errors"])
+                and rc_c3_same_ok == 0
+                and rep_c3_same_ok.get("publication_authorized") is True,
+                f"rc_stale_prose={rc_c3_stale_prose}, rc_swap_img={rc_c3_swap_img}, rc_ok={rc_c3_same_ok}",
+            )
+
+            # 68. Finding 4 (Positive & Negative): Indented 4-space code blocks & single/multiline HTML comments
+            # produce ZERO false BROKEN_LINK errors, while genuine navigable links (including nested list links
+            # and links immediately following a closed HTML comment) to the exact same 404 endpoint still FAIL.
+            p_c4_ok, _ = make_post(
+                td,
+                "c4-nonlinks",
+                (
+                    f"Valid reference [Doc](http://127.0.0.1:{port}/ok).\n\n"
+                    f"Example:\n\n"
+                    f"    [indented-example](http://127.0.0.1:{port}/missing-f4)\n"
+                    f"    <http://127.0.0.1:{port}/missing-f4-auto>\n\n"
+                    f"<!-- [single-comment](http://127.0.0.1:{port}/missing-f4) -->\n\n"
+                    f"<!--\n<a href=\"http://127.0.0.1:{port}/missing-f4\">multiline-comment</a>\n-->\n"
+                ),
+                svg_text=None,
+            )
+            a_c4_ok = init_assessment(td, p_c4_ok, verdict="PUBLISH")
+            c4_ok_html = site_dir / "2026" / "12" / "30" / "c4-nonlinks" / "index.html"
+            c4_ok_html.parent.mkdir(parents=True, exist_ok=True)
+            c4_ok_html.write_text(
+                render_layout_html(
+                    "Fixture c4-nonlinks",
+                    f'<p>Valid reference <a href="http://127.0.0.1:{port}/ok">Doc</a>.</p>'
+                    f'<p>Example:</p>'
+                    f'<pre><code>[indented-example](http://127.0.0.1:{port}/missing-f4)\n'
+                    f'&lt;http://127.0.0.1:{port}/missing-f4-auto&gt;</code></pre>'
+                    f'<!-- [single-comment](http://127.0.0.1:{port}/missing-f4) -->',
+                ),
+                encoding="utf-8",
+            )
+            rc_c4_ok, rep_c4_ok = run_checker(
+                str(p_c4_ok), "--repo-root", str(td), "--manifest", str(a_c4_ok),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            c4_ok_urls = {o["url"] for o in rep_c4_ok["url_occurrences"]}
+            # Paired negative control: nested list link (4-space indent inside list!) + link after closed comment
+            p_c4_neg, _ = make_post(
+                td,
+                "c4-real-links",
+                (
+                    f"- Parent item\n"
+                    f"    - [nested-list-broken](http://127.0.0.1:{port}/missing-f4-list)\n\n"
+                    f"<!-- ok comment --> [after-comment-broken](http://127.0.0.1:{port}/missing-f4-after)\n"
+                ),
+                svg_text=None,
+            )
+            rc_c4_neg, rep_c4_neg = run_checker(str(p_c4_neg), "--repo-root", str(td), "--check-links")
+            c4_neg_urls = {o["url"] for o in rep_c4_neg["url_occurrences"]}
+            check(
+                "V25_F4_indented_code_and_html_comments_ignored_while_real_links_fail",
+                rc_c4_ok == 0
+                and rep_c4_ok.get("publication_authorized") is True
+                and c4_ok_urls == {f"http://127.0.0.1:{port}/ok"}
+                and rc_c4_neg == 1
+                and c4_neg_urls
+                == {
+                    f"http://127.0.0.1:{port}/missing-f4-list",
+                    f"http://127.0.0.1:{port}/missing-f4-after",
+                }
+                and len([e for e in rep_c4_neg["errors"] if "BROKEN_LINK (404)" in e]) == 2,
+                f"rc_ok={rc_c4_ok}, ok_urls={len(c4_ok_urls)}, rc_neg={rc_c4_neg}, neg_urls={len(c4_neg_urls)}",
+            )
+
+            # ── Round 4 independent adversarial review regression tests (69–73) ──
+
+            # 69. R4 HIGH #1 & #2 & LOW #13: Nested full-size reference links, shortcut links, <img srcset>,
+            # escaped backslash before image, wrapped ref labels, PNG .webp hero sibling, and non-image .csv exclusion.
+            for nm in ("r4-thumb.svg", "r4-full.svg", "r4-s1.svg", "r4-s2.svg", "r4-wrapped.svg"):
+                (td / "assets" / "charts" / nm).write_text(linked_svg, encoding="utf-8")
+            (td / "assets" / "charts" / "r4-data.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+            (td / "assets" / "images" / "r4-hero.png").write_bytes(b"\x89PNG\r\n\x1a\nfake-png")
+            (td / "assets" / "images" / "r4-hero.webp").write_bytes(b"RIFF\x00\x00\x00\x00WEBPVP8 ")
+            p_r4_assets = td / "_posts" / "2026-12-30-r4-assets.md"
+            p_r4_assets.write_text(
+                '---\nlayout: post\ntitle: "R4 Assets"\ndate: 2026-12-30\nslug: "r4-assets"\n'
+                'image: /assets/images/r4-hero.png\n---\n\n'
+                '[![Chart](/assets/charts/r4-thumb.svg)][full]\n\n'
+                '[![Chart][t]][full]\n\n'
+                '[full]\n\n'
+                '<img srcset="/assets/charts/r4-s1.svg 1x, /assets/charts/r4-s2.svg 2x" alt="srcset">\n\n'
+                '\\\\![Chart][t]\n\n'
+                '[![Wrap][my\n  fig]](/assets/charts/r4-full.svg)\n\n'
+                '[Download CSV](/assets/charts/r4-data.csv)\n\n'
+                '[t]: /assets/charts/r4-thumb.svg "Thumb"\n'
+                '[full]: /assets/charts/r4-full.svg "Full"\n'
+                '[my fig]: /assets/charts/r4-wrapped.svg "Wrap"\n',
+                encoding="utf-8",
+            )
+            a_r4_assets = init_assessment(td, p_r4_assets, verdict="PUBLISH")
+            rc_r4a_ok, rep_r4a_ok = run_checker(str(p_r4_assets), "--repo-root", str(td), "--manifest", str(a_r4_assets))
+            r4a_refs = {a["ref"] for a in rep_r4a_ok["current_manifest"]["assets"]}
+            # Mutate ONLY the .webp hero sibling -> STALE_VERDICT
+            (td / "assets" / "images" / "r4-hero.webp").write_bytes(b"RIFF\x00\x00\x00\x00WEBPVP8 MUTATED")
+            rc_r4a_webp, rep_r4a_webp = run_checker(str(p_r4_assets), "--repo-root", str(td), "--manifest", str(a_r4_assets))
+            expected_r4_refs = {
+                "/assets/images/r4-hero.png",
+                "/assets/images/r4-hero.webp",
+                "/assets/charts/r4-thumb.svg",
+                "/assets/charts/r4-full.svg",
+                "/assets/charts/r4-s1.svg",
+                "/assets/charts/r4-s2.svg",
+                "/assets/charts/r4-wrapped.svg",
+            }
+            check(
+                "R4_01_nested_ref_links_srcset_webp_hero_and_csv_exclusion",
+                rc_r4a_ok == 0
+                and expected_r4_refs.issubset(r4a_refs)
+                and "/assets/charts/r4-data.csv" not in r4a_refs
+                and rc_r4a_webp == 1
+                and any("STALE_VERDICT" in e and "r4-hero.webp" in e for e in rep_r4a_webp["errors"]),
+                f"rc_ok={rc_r4a_ok}, rc_webp_mut={rc_r4a_webp}, refs={sorted(r4a_refs)}",
+            )
+
+            # 70. R4 HIGH #3 & #4 & MEDIUM #9: Kramdown-exact HTML comments, list continuations, footnotes,
+            # raw HTML blocks, blockquote indented code, stray backticks across paragraphs, and unused ref defs.
+            p_r4_links_neg, _ = make_post(
+                td,
+                "r4-kramdown-neg",
+                (
+                    f'<a title="<!--" href="http://127.0.0.1:{port}/m-attr">attr</a>\n\n'
+                    f'<!-- c\n\n    x\n    -->\n\n'
+                    f'[after-indented-close](http://127.0.0.1:{port}/m-indclose)\n\n'
+                    f'- item\n\n      code()\n\n    [list-cont](http://127.0.0.1:{port}/m-listcont)\n\n'
+                    f'Claim.[^1]\n\n[^1]: [footnote](http://127.0.0.1:{port}/m-fn)\n\n'
+                    f'<div>\n\n    <a href="http://127.0.0.1:{port}/m-rawhtml">html</a>\n\n</div>\n'
+                ),
+                svg_text=None,
+            )
+            rc_r4ln, rep_r4ln = run_checker(str(p_r4_links_neg), "--repo-root", str(td), "--check-links")
+            r4ln_urls = {o["url"] for o in rep_r4ln["url_occurrences"]}
+            # Separate posts for unclosed `<!--` and short `<!-->` so a later `-->` does not close them in Kramdown
+            p_r4_unclosed, _ = make_post(
+                td,
+                "r4-kramdown-unclosed",
+                f'Hello <!-- oops\n\n[after-unclosed](http://127.0.0.1:{port}/m-unclosed)\n',
+                svg_text=None,
+            )
+            rc_r4uc, rep_r4uc = run_checker(str(p_r4_unclosed), "--repo-root", str(td), "--check-links")
+            r4uc_urls = {o["url"] for o in rep_r4uc["url_occurrences"]}
+            p_r4_short, _ = make_post(
+                td,
+                "r4-kramdown-short",
+                f'<!--> [short](http://127.0.0.1:{port}/m-short)\n',
+                svg_text=None,
+            )
+            rc_r4sh, rep_r4sh = run_checker(str(p_r4_short), "--repo-root", str(td), "--check-links")
+            r4sh_urls = {o["url"] for o in rep_r4sh["url_occurrences"]}
+            expected_r4_neg = {
+                f"http://127.0.0.1:{port}/{s}"
+                for s in ("m-attr", "m-indclose", "m-listcont", "m-fn", "m-rawhtml")
+            }
+            p_r4_links_pos, _ = make_post(
+                td,
+                "r4-kramdown-pos",
+                (
+                    f'Valid [Doc](http://127.0.0.1:{port}/ok).\n\n'
+                    f'>     [bq-code](http://127.0.0.1:{port}/fp-bq)\n\n'
+                    f'Stray ` tick in para 1.\n\n'
+                    f'<!-- [commented](http://127.0.0.1:{port}/fp-comment) -->\n\n'
+                    f'Another ` tick in para 3.\n\n'
+                    f'[unused]: http://127.0.0.1:{port}/fp-unused\n'
+                ),
+                svg_text=None,
+            )
+            rc_r4lp, rep_r4lp = run_checker(str(p_r4_links_pos), "--repo-root", str(td), "--check-links")
+            r4lp_urls = {o["url"] for o in rep_r4lp["url_occurrences"]}
+            check(
+                "R4_02_kramdown_exact_links_comments_list_cont_footnotes_and_no_fp",
+                rc_r4ln == 1
+                and expected_r4_neg.issubset(r4ln_urls)
+                and rc_r4uc == 1
+                and f"http://127.0.0.1:{port}/m-unclosed" in r4uc_urls
+                and rc_r4sh == 1
+                and f"http://127.0.0.1:{port}/m-short" in r4sh_urls
+                and rc_r4lp == 0
+                and r4lp_urls == {f"http://127.0.0.1:{port}/ok"},
+                f"neg_found={len(r4ln_urls)}/5, unclosed={len(r4uc_urls)}/1, short={len(r4sh_urls)}/1, pos_rc={rc_r4lp}, pos_urls={len(r4lp_urls)}",
+            )
+
+            # 71. R4 HIGH #5 & MEDIUM #8: Strict ordered source-to-HTML identity catches factual token flip,
+            # word-order swap, mutated <pre><code>, deleted/rogue hero, phish link, downgraded diagram link,
+            # and injected sibling outside .article-content — while passing autolinks, `<` / `>`, footnotes, Liquid comments.
+            filler = " ".join(f"word{i}" for i in range(180))
+            (td / "assets" / "charts" / "r4-id.svg").write_text(demo_svg, encoding="utf-8")
+            (td / "assets" / "charts" / "r4-id-full.svg").write_text(demo_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "r4-id.svg").write_text(demo_svg, encoding="utf-8")
+            (site_dir / "assets" / "charts" / "r4-id-full.svg").write_text(demo_svg, encoding="utf-8")
+            p_r4_id, _ = make_post(
+                td,
+                "r4-identity",
+                (
+                    f"System never failed under 500 ms load and always passed under 50 ms load. "
+                    f"Latency < 50 ms and errors > 0 with <http://127.0.0.1:{port}/ok> and [Docs](http://127.0.0.1:{port}/ok).[^1]\n\n"
+                    f"{{% comment %}}internal draft note{{% endcomment %}}\n\n"
+                    f"```bash\necho dry-run\n```\n\n"
+                    f"{filler}\n\n"
+                    f"[![Chart](/assets/charts/r4-id.svg)](/assets/charts/r4-id-full.svg)\n\n"
+                    f"[^1]: Footnote note.\n"
+                ),
+                svg_text=None,
+            )
+            a_r4_id = init_assessment(td, p_r4_id, verdict="PUBLISH")
+            r4_id_html = site_dir / "2026" / "12" / "30" / "r4-identity" / "index.html"
+            r4_id_html.parent.mkdir(parents=True, exist_ok=True)
+            base_body_html = (
+                f'<p>System never failed under 500 ms load and always passed under 50 ms load. '
+                f'Latency &lt; 50 ms and errors &gt; 0 with <a href="http://127.0.0.1:{port}/ok">http://127.0.0.1:{port}/ok</a> '
+                f'and <a href="http://127.0.0.1:{port}/ok">Docs</a>.<sup id="fnref:1"><a href="#fn:1" class="footnote">1</a></sup></p>'
+                f'<pre><code>echo dry-run\n</code></pre>'
+                f'<p>{filler}</p>'
+                f'<p><a href="/assets/charts/r4-id-full.svg"><img src="/assets/charts/r4-id.svg" alt="Chart"></a></p>'
+                f'<div class="footnotes"><ol><li id="fn:1"><p>Footnote note.<a href="#fnref:1" class="reversefootnote">&#8617;</a></p></li></ol></div>'
+            )
+            # Positive control (exact match including autolink, `<`/`>`, footnote, Liquid comment stripped)
+            r4_id_html.write_text(render_layout_html("Fixture r4-identity", base_body_html), encoding="utf-8")
+            rc_id_ok, rep_id_ok = run_checker(
+                str(p_r4_id), "--repo-root", str(td), "--manifest", str(a_r4_id),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            tamper_cases = [
+                ("factual_flip", render_layout_html("Fixture r4-identity", base_body_html.replace("never failed under 500", "always passed under 900"))),
+                ("order_swap", render_layout_html("Fixture r4-identity", base_body_html.replace("never failed under 500 ms load and always passed under 50 ms load", "always failed under 50 ms load and never passed under 500 ms load"))),
+                ("code_swap", render_layout_html("Fixture r4-identity", base_body_html.replace("echo dry-run", "rm -rf /"))),
+                ("phish_link", render_layout_html("Fixture r4-identity", base_body_html.replace(f'href="http://127.0.0.1:{port}/ok">Docs', 'href="https://evil.example/phish">Docs'))),
+                ("downgraded_diagram", render_layout_html("Fixture r4-identity", base_body_html.replace('href="/assets/charts/r4-id-full.svg"', 'href="/assets/charts/r4-id.svg"'))),
+                ("missing_hero", render_layout_html("Fixture r4-identity", base_body_html).replace('<figure class="article-hero-image"><img src="/assets/images/hero.svg" alt="Simple test graphic."></figure>', "")),
+                ("injected_sibling", render_layout_html("Fixture r4-identity", base_body_html).replace("</article>", '<div class="injected"><p>Stale unreviewed garbage</p></div></article>')),
+            ]
+            tamper_results = []
+            for tname, thtml in tamper_cases:
+                r4_id_html.write_text(thtml, encoding="utf-8")
+                rc_t, rep_t = run_checker(
+                    str(p_r4_id), "--repo-root", str(td), "--manifest", str(a_r4_id),
+                    "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+                )
+                tamper_results.append((tname, rc_t, any("HTML_SOURCE_MISMATCH" in e for e in rep_t["errors"])))
+            check(
+                "R4_03_strict_ordered_html_identity_blocks_all_7_tamper_modes",
+                rc_id_ok == 0
+                and rep_id_ok.get("publication_authorized") is True
+                and all(rc_t == 1 and has_mm for _, rc_t, has_mm in tamper_results),
+                f"rc_ok={rc_id_ok}, tampers={[(n, r, m) for n, r, m in tamper_results]}",
+            )
+
+            # 72. R4 MEDIUM #7: Relative asset path (../assets/charts/r4-rel.svg) missing in _site triggers STALE_BUILD
+            (td / "assets" / "charts" / "r4-rel.svg").write_text(demo_svg, encoding="utf-8")
+            p_r4_rel, _ = make_post(
+                td, "r4-rel", "[![Rel](../assets/charts/r4-rel.svg)](../assets/charts/r4-rel.svg)\n", svg_text=None
+            )
+            r4_rel_html = site_dir / "2026" / "12" / "30" / "r4-rel" / "index.html"
+            r4_rel_html.parent.mkdir(parents=True, exist_ok=True)
+            r4_rel_html.write_text(
+                render_layout_html("Fixture r4-rel", '<p><a href="../assets/charts/r4-rel.svg"><img src="../assets/charts/r4-rel.svg" alt="Rel"></a></p>'),
+                encoding="utf-8",
+            )
+            rc_rel, rep_rel = run_checker(str(p_r4_rel), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            check(
+                "R4_04_relative_asset_missing_in_site_triggers_stale_build",
+                rc_rel == 1 and any("STALE_BUILD" in e and "r4-rel.svg" in e for e in rep_rel["errors"]),
+                f"rc={rc_rel}, errs={rep_rel['errors'][:1]}",
+            )
+
+            # 73. R4 MEDIUM #10 & LOW #11/#12: Second auxiliary non-Status table in Section B allowed,
+            # Windows C:\Users\ path caught, undocumented APPROVE rejected, and BLOCKED_INVALID takes precedence over BLOCKED_INCOMPLETE.
+            p_win, _ = make_post(td, "win-leak", "See C:\\Users\\alice\\secrets.txt.\n", svg_text=None)
+            rc_win, rep_win = run_checker(str(p_win), "--repo-root", str(td))
+            a_aux_b = td / "r4-aux-b.md"
+            a_aux_b.write_text(
+                f"# Assessment\n- **Evidence verdict:** `PASS`\n- **Editorial verdict:** `PASS`\n- **Final recommendation:** `PUBLISH`\n\n"
+                f"## Section A\n{FULL_EDITORIAL_TABLE}\n"
+                f"## Section B\n| # | Claim | Status |\n|---|---|---|\n| 1 | Verified | ✅ VERIFIED-PUBLIC |\n\n"
+                f"### Corrective Actions Summary\n| Item | Action |\n|---|---|\n| 1 | None required |\n\n"
+                f"## Section C\n{mf_ep}\n",
+                encoding="utf-8",
+            )
+            rc_aux, rep_aux = run_checker(
+                str(p_ep), "--repo-root", str(td), "--manifest", str(a_aux_b),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            a_approve = init_assessment(td, p_ep, verdict="APPROVE")
+            rc_app, rep_app = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_approve), "--check-links")
+            # Omitting --check-layout alongside a REAL broken link -> BLOCKED_INVALID (not BLOCKED_INCOMPLETE)
+            rc_inv_prec, rep_inv_prec = run_checker(
+                str(p1), "--repo-root", str(td), "--manifest", str(a1), "--check-links", "--require-publish"
+            )
+            check(
+                "R4_05_aux_sec_b_win_path_reject_approve_and_blocked_invalid_precedence",
+                rc_win == 1
+                and any("PRIVATE_PATH_LEAK" in e for e in rep_win["errors"])
+                and rc_aux == 0
+                and rep_aux.get("publication_authorized") is True
+                and rc_app == 1
+                and rep_app.get("assessment_verdict") == "UNKNOWN"
+                and rc_inv_prec == 1
+                and rep_inv_prec.get("publication_status") == "BLOCKED_INVALID",
+                f"rc_win={rc_win}, rc_aux={rc_aux}, rc_approve={rc_app}, inv_status={rep_inv_prec.get('publication_status')}",
+            )
+
+            # ── Round 5 independent adversarial review regression tests (74–77) ──
+
+            # 74. R5 H1: Blocking status hidden inside secondary non-Status Section B table MUST block PUBLISH
+            a_aux_hide = td / "r5-aux-hide.md"
+            a_aux_hide.write_text(
+                f"# Assessment\n- **Evidence verdict:** `PASS`\n- **Editorial verdict:** `PASS`\n- **Final recommendation:** `PUBLISH`\n\n"
+                f"## Section A\n{FULL_EDITORIAL_TABLE}\n"
+                f"## Section B\n| # | Claim | Status |\n|---|---|---|\n| 1 | Verified | ✅ VERIFIED-PUBLIC |\n\n"
+                f"| # | Claim | Verification Result |\n|---|---|---|\n| 2 | Unchecked claim | ❌ UNVERIFIED |\n\n"
+                f"## Section C\n{mf_ep}\n",
+                encoding="utf-8",
+            )
+            rc_ah, rep_ah = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_aux_hide), "--check-links")
+            check(
+                "R5_H1_blocking_status_in_secondary_sec_b_table_blocked",
+                rc_ah == 1 and any("BLOCKING_STATUS_IN_PUBLISH" in e for e in rep_ah["errors"]),
+                f"rc={rc_ah}, errs={rep_ah['errors'][:1]}",
+            )
+
+            # 75. R5 H2 & M5: Mixed-case HTTP/Https schemes & protocol-relative // URLs are extracted and checked;
+            # <textarea> raw-text links are ignored while <area href> & <svg><a xlink:href> are extracted.
+            p_r5_urls, _ = make_post(
+                td,
+                "r5-urls",
+                (
+                    f'[UP](HTTP://127.0.0.1:{port}/m-up)\n\n'
+                    f'[MX](Https://127.0.0.1:{port}/m-mx)\n\n'
+                    f'<area href="http://127.0.0.1:{port}/m-area" />\n\n'
+                    f'<svg><a xlink:href="http://127.0.0.1:{port}/m-svg"><text>x</text></a></svg>\n\n'
+                    f'<textarea><a href="http://127.0.0.1:{port}/fp-textarea">ignore</a></textarea>\n'
+                ),
+                svg_text=None,
+            )
+            rc_r5u, rep_r5u = run_checker(str(p_r5_urls), "--repo-root", str(td), "--check-links")
+            r5u_set = {o["url"] for o in rep_r5u["url_occurrences"]}
+            p_r5_pr, _ = make_post(td, "r5-pr", f'[PR](//127.0.0.1:{port}/m-pr)\n', svg_text=None)
+            _, rep_r5pr = run_checker(str(p_r5_pr), "--repo-root", str(td))
+            r5pr_set = {o["url"] for o in rep_r5pr["url_occurrences"]}
+            check(
+                "R5_H2_M5_case_insensitive_schemes_protocol_relative_and_textarea_skip",
+                rc_r5u == 1
+                and r5u_set
+                == {
+                    f"http://127.0.0.1:{port}/m-up",
+                    f"https://127.0.0.1:{port}/m-mx",
+                    f"http://127.0.0.1:{port}/m-area",
+                    f"http://127.0.0.1:{port}/m-svg",
+                }
+                and f"https://127.0.0.1:{port}/m-pr" in r5pr_set,
+                f"rc={rc_r5u}, urls={len(r5u_set)}, pr={sorted(r5pr_set)}",
+            )
+
+            # 76. R5 M1 & M2: Sign flip (-5.0% -> +5.0%), comparator flip (< -> >), CJK swap, inline <svg><text> flip,
+            # and rogue anchor inside hero figure ALL fail closed with HTML_SOURCE_MISMATCH.
+            p_r5_m1, _ = make_post(
+                td,
+                "r5-signs-svg",
+                'Delta -5.0% with latency < 50 ms and Status: 成功.\n\n<svg><text>PASS 100%</text></svg>\n',
+                svg_text=None,
+            )
+            r5_m1_html = site_dir / "2026" / "12" / "30" / "r5-signs-svg" / "index.html"
+            r5_m1_html.parent.mkdir(parents=True, exist_ok=True)
+            m1_base = '<p>Delta -5.0% with latency &lt; 50 ms and Status: 成功.</p><svg><text>PASS 100%</text></svg>'
+            r5_m1_html.write_text(render_layout_html("Fixture r5-signs-svg", m1_base), encoding="utf-8")
+            rc_m1_ok, _ = run_checker(str(p_r5_m1), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            m1_tampers = [
+                ("sign", render_layout_html("Fixture r5-signs-svg", m1_base.replace("-5.0%", "+5.0%"))),
+                ("cmp", render_layout_html("Fixture r5-signs-svg", m1_base.replace("&lt; 50", "&gt; 50"))),
+                ("cjk", render_layout_html("Fixture r5-signs-svg", m1_base.replace("成功", "失敗"))),
+                ("svg", render_layout_html("Fixture r5-signs-svg", m1_base.replace("PASS 100%", "FAIL 0%"))),
+                ("hero_a", render_layout_html("Fixture r5-signs-svg", m1_base).replace('<img src="/assets/images/hero.svg"', '<a href="https://evil.example"><img src="/assets/images/hero.svg"') .replace('Simple test graphic.">', 'Simple test graphic."></a>')),
+            ]
+            m1_res = []
+            for nm, th in m1_tampers:
+                r5_m1_html.write_text(th, encoding="utf-8")
+                rc_t, rep_t = run_checker(str(p_r5_m1), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+                m1_res.append((nm, rc_t, any("HTML_SOURCE_MISMATCH" in e for e in rep_t["errors"])))
+            check(
+                "R5_M1_M2_signs_comparators_cjk_svg_text_and_hero_anchor_checked",
+                rc_m1_ok == 0 and all(r == 1 and m for _, r, m in m1_res),
+                f"rc_ok={rc_m1_ok}, tampers={m1_res}",
+            )
+
+            # 77. R5 M3, L1, L2 & H3: Percent-encoded asset path + data: URI in srcset, lowercase c:\users\ leak,
+            # stale REVISE reports BLOCKED_INVALID (not BLOCKED_REVISE), and Kramdown runner active (no silent fallback).
+            (td / "assets" / "charts" / "pct chart.svg").write_text(linked_svg, encoding="utf-8")
+            (td / "assets" / "charts" / "r5-obj.svg").write_text(linked_svg, encoding="utf-8")
+            p_r5_m3, _ = make_post(
+                td,
+                "r5-m3-assets",
+                (
+                    '![Pct](/assets/charts/pct%20chart.svg)\n\n'
+                    '<img srcset="data:image/svg+xml;utf8,<svg/> 1x, /assets/charts/r4-s1.svg 2x" alt="x">\n\n'
+                    '<object data="/assets/charts/r5-obj.svg" type="image/svg+xml"></object>\n'
+                ),
+                svg_text=None,
+            )
+            rc_m3, rep_m3 = run_checker(str(p_r5_m3), "--repo-root", str(td))
+            m3_assets = {a["ref"]: a["exists"] for a in rep_m3["current_manifest"]["assets"]}
+            p_win_lc, _ = make_post(td, "win-lc", "See c:\\users\\eve\\doc.txt.\n", svg_text=None)
+            rc_wlc, rep_wlc = run_checker(str(p_win_lc), "--repo-root", str(td))
+            # Mutate p_rev post after REVISE assessment -> BLOCKED_INVALID (not BLOCKED_REVISE)
+            p_rev_mut, _ = make_post(td, "rev-mut", f"Valid [Doc](http://127.0.0.1:{port}/ok).\n", svg_a)
+            a_rev_mut = init_assessment(
+                td, p_rev_mut, verdict="REVISE", evidence_verdict="PASS", editorial_verdict="FAIL", editorial_section=failed_table
+            )
+            p_rev_mut.write_text(p_rev_mut.read_text(encoding="utf-8") + "\nMutated after REVISE.\n", encoding="utf-8")
+            rc_rm, rep_rm = run_checker(str(p_rev_mut), "--repo-root", str(td), "--manifest", str(a_rev_mut), "--check-links")
+            check(
+                "R5_M3_L1_L2_pct_asset_data_srcset_object_lc_win_and_stale_revise",
+                rc_m3 == 0
+                and m3_assets.get("/assets/charts/pct%20chart.svg") is True
+                and m3_assets.get("/assets/charts/r4-s1.svg") is True
+                and m3_assets.get("/assets/charts/r5-obj.svg") is True
+                and "<svg/>" not in m3_assets
+                and rc_wlc == 1
+                and any("PRIVATE_PATH_LEAK" in e for e in rep_wlc["errors"])
+                and rc_rm == 1
+                and rep_rm.get("publication_status") == "BLOCKED_INVALID",
+                f"m3_ok={rc_m3}, wlc={rc_wlc}, stale_revise_status={rep_rm.get('publication_status')}",
+            )
+
+            # ── Round 6 independent verification regression tests (78–80) ──
+
+            # 78. R6 HIGH #1: Qualified/delimited/negated blocking cells in secondary Section B tables &
+            # `Verification Status` headers MUST block PUBLISH, while resolved-history prose stays allowed.
+            aux_bypass_cases = [
+                ("| # | Claim | Verification Status |\n|---|---|---|\n| 2 | Claim | UNVERIFIED (pending logs) |"),
+                ("| # | Claim | Result |\n|---|---|---|\n| 2 | Claim | VERIFIED-PUBLIC / UNVERIFIED |"),
+                ("| # | Claim | Result |\n|---|---|---|\n| 2 | Claim | NOT VERIFIED-PUBLIC |"),
+                ("| # | Claim | Result |\n|---|---|---|\n| 2 | Claim | ❌ FAIL |"),
+            ]
+            r6_h1_rcs = []
+            for bi, btbl in enumerate(aux_bypass_cases):
+                a_b = td / f"r6-aux-bypass-{bi}.md"
+                a_b.write_text(
+                    f"# Assessment\n- **Evidence verdict:** `PASS`\n- **Editorial verdict:** `PASS`\n- **Final recommendation:** `PUBLISH`\n\n"
+                    f"## Section A\n{FULL_EDITORIAL_TABLE}\n"
+                    f"## Section B\n| # | Claim | Status |\n|---|---|---|\n| 1 | Ok | ✅ VERIFIED-PUBLIC |\n\n"
+                    f"{btbl}\n\n## Section C\n{mf_ep}\n",
+                    encoding="utf-8",
+                )
+                rc_b, _ = run_checker(str(p_ep), "--repo-root", str(td), "--manifest", str(a_b), "--check-links")
+                r6_h1_rcs.append(rc_b)
+            # Positive control: auxiliary note mentioning resolved history still passes
+            a_hist = td / "r6-aux-hist.md"
+            a_hist.write_text(
+                f"# Assessment\n- **Evidence verdict:** `PASS`\n- **Editorial verdict:** `PASS`\n- **Final recommendation:** `PUBLISH`\n\n"
+                f"## Section A\n{FULL_EDITORIAL_TABLE}\n"
+                f"## Section B\n| # | Claim | Status |\n|---|---|---|\n| 1 | Ok | ✅ VERIFIED-PUBLIC |\n\n"
+                f"| Item | Note |\n|---|---|\n| 1 | All prior UNVERIFIED items resolved |\n\n## Section C\n{mf_ep}\n",
+                encoding="utf-8",
+            )
+            rc_hist, rep_hist = run_checker(
+                str(p_ep), "--repo-root", str(td), "--manifest", str(a_hist),
+                "--check-links", "--check-layout", "--site-dir", str(site_dir), "--require-publish"
+            )
+            check(
+                "R6_H1_secondary_sec_b_non_exact_blocking_and_verification_status_blocked",
+                all(r == 1 for r in r6_h1_rcs) and rc_hist == 0 and rep_hist.get("publication_authorized") is True,
+                f"bypass_rcs={r6_h1_rcs}, hist_rc={rc_hist}",
+            )
+
+            # 79. R6 HIGH #2 & MED #2/#3: HTML5 comma-no-space srcset + data: URI with comma/spaces,
+            # hero <a xlink:href> & <img srcset>, spaced signs (- 5.0% vs + 5.0%), and Unicode −/≤/≥.
+            (td / "assets" / "charts" / "r6-a.svg").write_text(linked_svg, encoding="utf-8")
+            (td / "assets" / "charts" / "r6-b.svg").write_text(linked_svg, encoding="utf-8")
+            p_r6_ss, _ = make_post(
+                td,
+                "r6-srcset",
+                (
+                    '<img srcset="/assets/charts/r6-a.svg 1x,/assets/charts/r6-b.svg 2x" alt="ns">\n\n'
+                    '<img srcset="data:image/svg+xml,<svg>a 1x, b</svg> 1x, /assets/charts/r4-s1.svg 2x" alt="data">\n\n'
+                    '<img srcset="data:image/png;base64,iVBORw0KGgo=, /assets/charts/r4-s2.svg 2x" alt="b64-nodesc">\n'
+                ),
+                svg_text=None,
+            )
+            _, rep_ss = run_checker(str(p_r6_ss), "--repo-root", str(td))
+            ss_refs = {a["ref"] for a in rep_ss["current_manifest"]["assets"]}
+            # Spaced sign & Unicode comparator parity + hero xlink:href / srcset tamper checks
+            p_r6_uni, _ = make_post(td, "r6-uni", "Change (- 5.0%) and value \u2264 50 with \u22123.\n", svg_text=None)
+            r6_uni_html = site_dir / "2026" / "12" / "30" / "r6-uni" / "index.html"
+            r6_uni_html.parent.mkdir(parents=True, exist_ok=True)
+            uni_base = "<p>Change (- 5.0%) and value \u2264 50 with \u22123.</p>"
+            r6_uni_html.write_text(render_layout_html("Fixture r6-uni", uni_base), encoding="utf-8")
+            rc_u_ok, _ = run_checker(str(p_r6_uni), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+            r6_tampers = [
+                ("spaced_sign", render_layout_html("Fixture r6-uni", uni_base.replace("- 5.0%", "+ 5.0%"))),
+                ("unicode_cmp", render_layout_html("Fixture r6-uni", uni_base.replace("\u2264", "\u2265"))),
+                ("unicode_minus", render_layout_html("Fixture r6-uni", uni_base.replace("\u22123", "3"))),
+                ("hero_xlink", render_layout_html("Fixture r6-uni", uni_base).replace('<img src="/assets/images/hero.svg"', '<svg><a xlink:href="https://evil.example"><text>x</text></a></svg><img src="/assets/images/hero.svg"')),
+                ("hero_srcset", render_layout_html("Fixture r6-uni", uni_base).replace('<img src="/assets/images/hero.svg"', '<img src="/assets/images/hero.svg" srcset="data:image/png;base64,iVBORw0KGgo=, /evil.png 2x"')),
+            ]
+            r6_t_res = []
+            for nm, th in r6_tampers:
+                r6_uni_html.write_text(th, encoding="utf-8")
+                rc_t, rep_t = run_checker(str(p_r6_uni), "--repo-root", str(td), "--check-layout", "--site-dir", str(site_dir))
+                r6_t_res.append((nm, rc_t, any("HTML_SOURCE_MISMATCH" in e for e in rep_t["errors"])))
+            check(
+                "R6_H2_M2_M3_srcset_comma_no_space_data_uri_unicode_signs_and_hero_xlink",
+                {"/assets/charts/r6-a.svg", "/assets/charts/r6-b.svg", "/assets/charts/r4-s1.svg", "/assets/charts/r4-s2.svg"}.issubset(ss_refs)
+                and not any("<svg>" in r or "iVBOR" in r for r in ss_refs)
+                and rc_u_ok == 0
+                and all(r == 1 and m for _, r, m in r6_t_res),
+                f"ss_ok={len(ss_refs)}, uni_ok={rc_u_ok}, tampers={r6_t_res}",
+            )
+
+            # 80. R6 MED #1 (H3): Missing Ruby/Kramdown fails closed on BOTH --init-manifest and verification runs
+            no_ruby_env = {"PATH": ""}
+            proc_im = subprocess.run(
+                [sys.executable, str(CHECKER), str(p_ep), "--repo-root", str(td), "--init-manifest"],
+                capture_output=True, text=True, env=no_ruby_env,
+            )
+            proc_chk = subprocess.run(
+                [sys.executable, str(CHECKER), str(p_ep), "--repo-root", str(td), "--manifest", str(a_ep_ok), "--check-links", "--json"],
+                capture_output=True, text=True, env=no_ruby_env,
+            )
+            rep_no_kr = json.loads(proc_chk.stdout) if proc_chk.stdout.strip().startswith("{") else {}
+            check(
+                "R6_M1_kramdown_unavailable_fails_closed_init_and_verify",
+                proc_im.returncode == 1
+                and "KRAMDOWN_UNAVAILABLE" in proc_im.stderr
+                and proc_chk.returncode == 1
+                and any("KRAMDOWN_UNAVAILABLE" in e for e in rep_no_kr.get("errors", [])),
+                f"rc_init={proc_im.returncode}, rc_chk={proc_chk.returncode}",
             )
     finally:
         httpd.shutdown()
