@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="556" viewBox="0 0 960 556" role="img" aria-labelledby="evTitle evDesc">
+  <title id="evTitle">Surface impression versus what execution records showed</title>
+  <desc id="evDesc">Five-row diagnostic chart contrasting surface impressions against execution-record findings across five audited episodes: the 127.1-second desktop Gemma run carrying 51,652 input tokens with 121.9 seconds to the trace first-token event and 112.3 seconds of Ollama prompt-processing progress, the Fusion browser selection where test notes recorded Standard requested and High displayed while session.fusion_resolved logged standard policy, gpt-6.2-sol, and medium reasoning effort (and session.fusion_completed also logged medium reasoning effort), the local Muse browser selection taking four successful actions across three prompt-requested types plus a separate browser-use skill invocation, the Copilot Project coordinator sending differently worded briefs with the same four options and a benchmark cue to both workers, and two Autopilot Assisted Permissions view attempts that timed out 45.0 seconds after tool start with unattended fallback denied codes even though the messages stated the reads did not run, followed 22.3 seconds later by a grep search approved via assisted_approval 35.7 seconds after tool start.</desc>
+
+  <!-- Economist off-white canvas -->
+  <rect width="960" height="556" fill="#F3EFE4"/>
+
+  <!-- Signature Economist red top tag & hairline -->
+  <rect x="30" y="16" width="72" height="12" fill="#E3120B"/>
+  <line x1="30" y1="16" x2="930" y2="16" stroke="#E3120B" stroke-width="2"/>
+
+  <!-- Title & Subtitle -->
+  <text x="30" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="700" fill="#121212">What the UI implied vs. what the logs showed</text>
+  <text x="30" y="82" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#5C564C">Five audited episodes where inspecting execution traces changed the conclusion.</text>
+
+  <!-- Column headers -->
+  <rect x="30" y="100" width="184" height="28" rx="4" fill="#0B2B46"/>
+  <text x="42" y="118" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.5" fill="#FFFFFF">EPISODE</text>
+
+  <rect x="224" y="100" width="278" height="28" rx="4" fill="#5C564C"/>
+  <text x="236" y="118" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.5" fill="#FFFFFF">SURFACE IMPRESSION / PROMPT</text>
+
+  <rect x="528" y="100" width="402" height="28" rx="4" fill="#C41009"/>
+  <text x="540" y="118" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.5" fill="#FFFFFF">WHAT EXECUTION RECORDS SHOWED</text>
+
+  <!-- ══════ ROW 1: DESKTOP GEMMA LATENCY ══════ -->
+  <g transform="translate(30, 138)">
+    <rect width="184" height="70" rx="5" fill="#FFFFFF" stroke="#0B2B46" stroke-width="1.8"/>
+    <text x="12" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2B46">Desktop Gemma run</text>
+    <text x="12" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8A5200">Context / latency</text>
+    <text x="12" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11" font-weight="500" fill="#5C564C">Copilot desktop 1.8.0</text>
+
+    <rect x="194" y="0" width="278" height="70" rx="5" fill="#FFFFFF" stroke="#D6CDB6" stroke-width="1.5"/>
+    <text x="206" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0B2B46">Short C/B reply took ~2 min</text>
+    <text x="206" y="46" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">No repo open, no files attached;</text>
+    <text x="206" y="62" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">easy to blame model loading</text>
+
+    <line x1="472" y1="35" x2="490" y2="35" stroke="#0B2B46" stroke-width="2.5"/>
+    <polygon points="498,35 487,29 487,41" fill="#0B2B46"/>
+
+    <rect x="498" y="0" width="402" height="70" rx="5" fill="#FFF8EC" stroke="#8A5200" stroke-width="2"/>
+    <text x="510" y="25" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0B2B46">51,652 in → 90 out (121.9 s TTFT / 127.1 s)</text>
+    <text x="510" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">Runner ready ~7 s; cache miss + 112.3 s progress log.</text>
+    <text x="510" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#8A5200">Source of 51,652-token payload remains unresolved.</text>
+  </g>
+
+  <!-- ══════ ROW 2: FUSION TIER DISCREPANCY ══════ -->
+  <g transform="translate(30, 218)">
+    <rect width="184" height="70" rx="5" fill="#FFFFFF" stroke="#0B2B46" stroke-width="1.8"/>
+    <text x="12" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2B46">Browser: Fusion</text>
+    <text x="12" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#C41009">UI/log discrepancy</text>
+    <text x="12" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11" font-weight="500" fill="#5C564C">Copilot CLI (hosted)</text>
+
+    <rect x="194" y="0" width="278" height="70" rx="5" fill="#FFFFFF" stroke="#D6CDB6" stroke-width="1.5"/>
+    <text x="206" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0B2B46">Test note: Standard requested</text>
+    <text x="206" y="46" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">CLI interface displayed High</text>
+    <text x="206" y="62" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">during active processing</text>
+
+    <line x1="472" y1="35" x2="490" y2="35" stroke="#C41009" stroke-width="2.5"/>
+    <polygon points="498,35 487,29 487,41" fill="#C41009"/>
+
+    <rect x="498" y="0" width="402" height="70" rx="5" fill="#FFFFFF" stroke="#C41009" stroke-width="2"/>
+    <text x="510" y="25" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0B2B46">Resolved: standard policy (gpt-6.2-sol)</text>
+    <text x="510" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">Trace logged medium effort; High UI label unexplained.</text>
+    <text x="510" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#C41009">Cause unconfirmed; no High execution or billing claim.</text>
+  </g>
+
+  <!-- ══════ ROW 3: MUSE EXTRA SKILL INVOCATION ══════ -->
+  <g transform="translate(30, 298)">
+    <rect width="184" height="70" rx="5" fill="#FFFFFF" stroke="#0B2B46" stroke-width="1.8"/>
+    <text x="12" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2B46">Browser: Local Muse</text>
+    <text x="12" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8A5200">Extra skill loaded</text>
+    <text x="12" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11" font-weight="500" fill="#5C564C">Copilot CLI (local)</text>
+
+    <rect x="194" y="0" width="278" height="70" rx="5" fill="#FFFFFF" stroke="#D6CDB6" stroke-width="1.5"/>
+    <text x="206" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0B2B46">Prompt-limited to 3 action types</text>
+    <text x="206" y="46" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">navigate, snapshot, click only;</text>
+    <text x="206" y="62" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">selection code matched server</text>
+
+    <line x1="472" y1="35" x2="490" y2="35" stroke="#8A5200" stroke-width="2.5"/>
+    <polygon points="498,35 487,29 487,41" fill="#8A5200"/>
+
+    <rect x="498" y="0" width="402" height="70" rx="5" fill="#FFF8EC" stroke="#8A5200" stroke-width="2"/>
+    <text x="510" y="25" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0B2B46">4 browser actions + separate skill.invoked</text>
+    <text x="510" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">Used 2 snapshots; agent also loaded browser-use skill.</text>
+    <text x="510" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#8A5200">Prompt limit ≠ enforced runtime tool restriction.</text>
+  </g>
+
+  <!-- ══════ ROW 4: PROJECT SHARED SHORTLIST ══════ -->
+  <g transform="translate(30, 378)">
+    <rect width="184" height="70" rx="5" fill="#FFFFFF" stroke="#0B2B46" stroke-width="1.8"/>
+    <text x="12" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2B46">Project orchestration</text>
+    <text x="12" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#C41009">Shared shortlist</text>
+    <text x="12" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11" font-weight="500" fill="#5C564C">Muse + Qwen workers</text>
+
+    <rect x="194" y="0" width="278" height="70" rx="5" fill="#FFFFFF" stroke="#D6CDB6" stroke-width="1.5"/>
+    <text x="206" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0B2B46">Two separate worker sessions</text>
+    <text x="206" y="46" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">Looked like independent discovery</text>
+    <text x="206" y="62" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">of alternatives to a router</text>
+
+    <line x1="472" y1="35" x2="490" y2="35" stroke="#C41009" stroke-width="2.5"/>
+    <polygon points="498,35 487,29 487,41" fill="#C41009"/>
+
+    <rect x="498" y="0" width="402" height="70" rx="5" fill="#FFFFFF" stroke="#C41009" stroke-width="2"/>
+    <text x="510" y="25" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0B2B46">Both briefs listed the same 4 choices</text>
+    <text x="510" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">Differently worded, plus benchmark cue &amp; criteria.</text>
+    <text x="510" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#C41009">Shared framing limits independence; shift unmeasured.</text>
+  </g>
+
+  <!-- ══════ ROW 5: ASSISTED PERMISSIONS TIMEOUTS ══════ -->
+  <g transform="translate(30, 458)">
+    <rect width="184" height="70" rx="5" fill="#FFFFFF" stroke="#0B2B46" stroke-width="1.8"/>
+    <text x="12" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2B46">Autopilot permissions</text>
+    <text x="12" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8A5200">Timeout vs. denial</text>
+    <text x="12" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11" font-weight="500" fill="#5C564C">Local Muse worker</text>
+
+    <rect x="194" y="0" width="278" height="70" rx="5" fill="#FFFFFF" stroke="#D6CDB6" stroke-width="1.5"/>
+    <text x="206" y="26" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0B2B46">Two view attempts appeared stuck</text>
+    <text x="206" y="46" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">Autopilot fallback logged code</text>
+    <text x="206" y="62" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#5C564C">"denied" while review failed</text>
+
+    <line x1="472" y1="35" x2="490" y2="35" stroke="#8A5200" stroke-width="2.5"/>
+    <polygon points="498,35 487,29 487,41" fill="#8A5200"/>
+
+    <rect x="498" y="0" width="402" height="70" rx="5" fill="#FFF8EC" stroke="#8A5200" stroke-width="2"/>
+    <text x="510" y="25" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12.2" font-weight="700" fill="#0B2B46">2× 45.0 s start→timeout (unattended fallback)</text>
+    <text x="510" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">Reads did not run; assisted_approval ran grep (35.7 s).</text>
+    <text x="510" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#8A5200">Timeout fallback ≠ human refusal or unsafe ruling.</text>
+  </g>
+</svg>
