@@ -1,7 +1,7 @@
 ---
 name: editorial
 description: 'Editorial standards for blog content. Use when writing posts, editing articles, managing SEO, updating documentation, or reviewing content quality.'
-version: 2.3.0
+version: 2.4.0
 triggers:
   - Write or edit a blog post
   - SEO improvements needed
@@ -127,7 +127,9 @@ Technical or factual clearance alone is **never sufficient** for `PUBLISH`. Ever
 - **Final recommendation:** `PUBLISH` | `REVISE`
 ```
 
-`PUBLISH` is permitted **only** when **both** `Evidence verdict: PASS` (zero blocking rows in Section B) **and** `Editorial verdict: PASS` (all five dimensions in Section A explicitly judged `PASS` or justified `N/A`, with zero `FAIL` rows).
+`PUBLISH` is permitted **only** when **both** `Evidence verdict: PASS` (zero blocking rows in Section B) **and** `Editorial verdict: PASS` (all six dimensions in Section A explicitly judged `PASS` or justified `N/A`, with zero `FAIL`, duplicate, malformed, or contradictory rows).
+
+**Distinguishing structural validity from publication approval:** A structurally valid `REVISE` assessment (matching manifest, unambiguous verdicts) is reported as `VALID_REVISE` with `publication_authorized: false` (`publication_status: BLOCKED_REVISE`)—never as publication approval. Automated release gates must pass `--require-publish`, which exits nonzero unless `publication_authorized` is `true` (`AUTHORIZED_FOR_PUBLISH`).
 
 ### Section A — Editorial Notes & Editorial Judgements
 
@@ -189,7 +191,7 @@ List **every material factual claim atomically** — never bundle unrelated fact
 | `✅ AUTHOR-CONFIRMED` | First-person experience/judgment explicitly confirmed by the author (not reconstructed) | No |
 | `ℹ️ OPINION-BOUNDED` | Clearly framed personal recommendation or bounded judgement (no unverified factual premise) | No |
 | `⚠️ NEEDS-LINK` | Public source missing, hyperlink omitted, or URL confirmed broken (`4xx/5xx`) in body or References | **Yes** |
-| `⚠️ LINK-UNCHECKED` | External URL could not be reached due to transient network error or restricted access (not a confirmed 404, but not yet verified) | **Yes** |
+| `⚠️ LINK-UNCHECKED` | External URL could not be reached due to transient network error or restricted access (`HTTP 401`, `403`, `429` — retained as `ACCESS_RESTRICTED`, distinct from confirmed `404` broken links, and fails closed in `--check-links`) | **Yes** |
 | `⚠️ SOURCE-MISMATCH` | URL returns HTTP 200, but target page does not support the attributed claim, version, or feature | **Yes** |
 | `⚠️ NEEDS-AUTHOR-CONFIRM` | Reconstructed first-person statement or uninspected secondary-AI private-record detail requiring author confirmation | **Yes** |
 | `❌ UNVERIFIED` | Material factual, causal, or reproducibility claim lacks adequate evidence | **Yes** |
@@ -220,13 +222,23 @@ A post may receive `Final recommendation: PUBLISH` only when **both** `Evidence 
 - Explicitly check whether the article captured the most valuable engineering discoveries from the underlying evidence—unexpected successes, failure modes, practical workarounds, and changes in engineering practice—rather than burying them in footnotes or drifting beyond what the records support.
 - Resolve reviewer disagreements strictly via primary evidence — never by deferring to an earlier AI verdict.
 
+### Verification Tooling & QE Discipline
+
+Changes to the editorial verification checker (`scripts/check-editorial-verification.py`), its regression suite (`tests/editorial-verification.py`), or this standard must satisfy these quality-engineering controls:
+
+- **Test the verifier itself:** Maintain deterministic local-fixture regression tests in `tests/editorial-verification.py` executed automatically in CI (`Test Jekyll Build / build`) using synthetic fixtures only (never committing private assessments, personal evidence records, or local filesystem paths).
+- **Positive, negative, and malformed controls:** Cover valid `PUBLISH`, justified-`N/A` opinion essays, valid `REVISE` (`publication_authorized: false`), false-positive guards (e.g., blocking terms mentioned inside verified claim prose, valid query/fragment diagram links), false-negative guards (ambiguous choices like `PUBLISH / HOLD`, mixed valid+unrecognised declarations, partial/negated Status cells, malformed/duplicate Section A rows, ancestor `opacity: 0`, missing Markdown inline diagram links, titled/HTML images missing from SHA-256 manifests), and stale-build rejection (`STALE_BUILD`).
+- **Representative real-world coverage:** Validate checker behaviour against real published posts (including historical Markdown-diagram posts such as `_posts/2026-12-27-the-ai-wrote-a-useful-test.md`) without rewriting historical posts merely to manufacture a green result; report legitimate historical gaps separately.
+- **Copy-and-paste command safety:** Documented shell commands must use literal example paths (e.g., `path/to/private-assessment.md`)—never unquoted angle-bracket placeholders (`<file>`) that shells interpret as file redirections.
+- **Fresh-build and traceability discipline:** Always run `bundle exec jekyll build` before `--check-layout` (the checker enforces this with `STALE_BUILD`), map every review finding to a corrective change and regression test, and obtain fresh independent verification of material changes.
+
 ### Section C — Revision Integrity Manifest
 
-Bind every editorial verdict to exact SHA-256 hashes of the reviewed post and every referenced illustration (`image:` front matter + inline `assets/...` references). Generate and verify the manifest with:
+Bind every editorial verdict to exact SHA-256 hashes of the reviewed post and every referenced hero or inline illustration (`image:` front matter plus untitled, titled, angle-bracket, reference-style Markdown, and HTML `<img>` references outside code blocks). Generate and verify the manifest with:
 
 ```bash
 python3 scripts/check-editorial-verification.py --init-manifest _posts/YYYY-MM-DD-slug.md
-python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links
+python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --require-publish
 ```
 
 **Post-verdict mutation rule:** Never issue `PUBLISH` and then apply material factual edits to the post or any illustration without invalidating the manifest and completing a fresh substantive review of the updated hashes.
@@ -237,23 +249,24 @@ Wrap any reviewer-proposed wording with `[Suggested rewrite]` so AI-proposed pro
 
 ## Validation
 
-After creating or editing content, run:
+After creating or editing content, build the site first and then run all checks:
 
 ```bash
 bash scripts/validate-posts.sh --all
 bash scripts/validate-post-quality.sh
-python3 scripts/check-editorial-verification.py --manifest <private-assessment.md> _posts/YYYY-MM-DD-slug.md --check-links --check-layout
 bundle exec jekyll build
+python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links --check-layout --require-publish
 ```
 
 Check that:
 - Post appears in `_site/` with correct URL and zero private review artifacts enter `_site/`
-- Hero and inline illustrations render cleanly on desktop and mobile viewports
-- All external links resolve cleanly and inline links match `## References`
+- Hero and inline illustrations render cleanly on desktop and mobile viewports (`320px`, `390px`, `1280px`) against the freshly built `_site/`
+- All external links resolve cleanly (confirmed `4xx/5xx` fail as `BROKEN_LINK`; restricted `401/403/429` fail closed as `LINK_UNCHECKED (ACCESS_RESTRICTED)`) and inline links match `## References`
 - No Liquid template errors or front-matter YAML issues appear in build output
 
 ## Version History
 
+- **2.4.0** (2027-01-01): Hardened verification checker and workflow from PR #1456 audit — strict ambiguous/mixed verdict rejection, exact Status-cell matching restricted to the Status column, blocking `LINK_UNCHECKED` for HTTP `401/403/429`, Kramdown/HTML link & illustration extraction excluding fenced/inline code, ancestor-opacity & Markdown inline-diagram layout checks with query/fragment handling, `STALE_BUILD` guard, unambiguous `VALID_REVISE` vs `AUTHORIZED_FOR_PUBLISH` (`--require-publish`), copy-paste-safe commands (`jekyll build` before `--check-layout`), CI regression-suite integration, and explicit QE controls for testing the verifier itself
 - **2.3.0** (2027-01-01): Added 6th Section A Editorial Judgement dimension (`Engineering discovery & practice coverage`) requiring empirical articles to surface unexpected successes, failure modes, practical workarounds, and changes in engineering practice without exceeding observed evidence (justified `N/A` for non-empirical essays)
 - **2.2.0** (2026-12-31): Required real built-page horizontal overflow (`scrollWidth <= clientWidth` at `320px`, `390px`, `1280px`) and accessible full-size figure-link verification via `--check-layout` (never a substitute CSS fixture)
 - **2.1.0** (2026-12-31): Added separate Evidence and Editorial judgement verdicts (making factual clearance alone insufficient for `PUBLISH`), 5-dimension proportionate Editorial Judgements table with justified `N/A` support and mobile diagram access rules, and strict unambiguous verdict parsing in `scripts/check-editorial-verification.py`
