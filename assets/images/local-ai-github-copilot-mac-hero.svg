@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">Selecting a Model Is Not Proving It Ran</title>
+  <desc id="heroDesc">A local laptop silhouette wired to three stacked model engines feeds a Copilot workbench, while a magnifying lens inspects the execution trail separating the selected dial from the active engine.</desc>
+
+  <!-- Economist off-white canvas -->
+  <rect x="0" y="0" width="1600" height="900" fill="#F3EFE4"/>
+
+  <!-- Signature Economist red top rule -->
+  <rect x="0" y="0" width="1600" height="16" fill="#E3120B"/>
+
+  <!-- Subtle architectural background grid -->
+  <g stroke="#D6CDB6" stroke-width="1.5" opacity="0.65">
+    <line x1="0" y1="180" x2="1600" y2="180"/>
+    <line x1="0" y1="360" x2="1600" y2="360"/>
+    <line x1="0" y1="540" x2="1600" y2="540"/>
+    <line x1="220" y1="16" x2="220" y2="780"/>
+    <line x1="580" y1="16" x2="580" y2="780"/>
+    <line x1="980" y1="16" x2="980" y2="780"/>
+    <line x1="1340" y1="16" x2="1340" y2="780"/>
+  </g>
+
+  <!-- Ground band -->
+  <rect x="0" y="780" width="1600" height="120" fill="#E6DFCE"/>
+  <rect x="0" y="780" width="1600" height="6" fill="#0B2B46"/>
+
+  <!-- ══════ LEFT: LOCAL MAC WORKSTATION HOUSING THREE MODEL ENGINES ══════ -->
+  <g id="local-mac-chassis" transform="translate(86, 146)">
+    <rect x="14" y="14" width="432" height="516" rx="14" fill="#D6CDB6"/>
+    <rect x="0" y="0" width="432" height="516" rx="14" fill="#FFFFFF" stroke="#0B2B46" stroke-width="7"/>
+    <rect x="0" y="0" width="432" height="44" rx="10" fill="#0B2B46"/>
+    <circle cx="28" cy="22" r="6" fill="#E3120B"/>
+    <circle cx="50" cy="22" r="6" fill="#B06B00"/>
+    <circle cx="72" cy="22" r="6" fill="#F3EFE4"/>
+    <rect x="296" y="16" width="108" height="12" rx="3" fill="#7FA1BE"/>
+
+    <!-- Engine 1 (Top: Active navy cylinder with red active indicator) -->
+    <g transform="translate(36, 78)">
+      <rect x="0" y="0" width="360" height="114" rx="10" fill="#0B2B46"/>
+      <rect x="0" y="0" width="18" height="114" rx="4" fill="#C41009"/>
+      <rect x="38" y="24" width="150" height="14" rx="2" fill="#F3EFE4"/>
+      <rect x="38" y="50" width="212" height="12" rx="2" fill="#7FA1BE"/>
+      <rect x="38" y="74" width="182" height="12" rx="2" fill="#7FA1BE"/>
+      <circle cx="312" cy="57" r="24" fill="#F3EFE4"/>
+      <circle cx="312" cy="57" r="13" fill="#C41009"/>
+    </g>
+
+    <!-- Engine 2 (Middle: Standby amber indicator) -->
+    <g transform="translate(36, 214)">
+      <rect x="0" y="0" width="360" height="114" rx="10" fill="#0F3A5F" stroke="#0B2B46" stroke-width="4"/>
+      <rect x="0" y="0" width="18" height="114" rx="4" fill="#B06B00"/>
+      <rect x="38" y="24" width="136" height="14" rx="2" fill="#F3EFE4"/>
+      <rect x="38" y="50" width="194" height="12" rx="2" fill="#7FA1BE"/>
+      <rect x="38" y="74" width="158" height="12" rx="2" fill="#7FA1BE"/>
+      <circle cx="312" cy="57" r="22" fill="#F3EFE4"/>
+      <circle cx="312" cy="57" r="11" fill="#B06B00"/>
+    </g>
+
+    <!-- Engine 3 (Bottom: Idle slate indicator) -->
+    <g transform="translate(36, 350)">
+      <rect x="0" y="0" width="360" height="114" rx="10" fill="#F3EFE4" stroke="#0B2B46" stroke-width="5"/>
+      <rect x="0" y="0" width="18" height="114" rx="4" fill="#5C564C"/>
+      <rect x="38" y="24" width="164" height="14" rx="2" fill="#0B2B46"/>
+      <rect x="38" y="50" width="204" height="12" rx="2" fill="#5C564C"/>
+      <rect x="38" y="74" width="142" height="12" rx="2" fill="#5C564C"/>
+      <circle cx="312" cy="57" r="22" fill="#FFFFFF" stroke="#0B2B46" stroke-width="4"/>
+      <circle cx="312" cy="57" r="9" fill="#5C564C"/>
+    </g>
+
+    <!-- Laptop base plinth -->
+    <path d="M -28 516 L 460 516 L 438 544 L -6 544 Z" fill="#0B2B46"/>
+    <rect x="176" y="522" width="80" height="8" rx="3" fill="#7FA1BE"/>
+  </g>
+
+  <!-- ══════ SIGNAL CONDUITS: LOCAL ENGINES TO COPILOT WORKBENCH ══════ -->
+  <!-- Top active red execution conduit -->
+  <path d="M 518 282 L 660 282 L 660 320 L 1072 320" fill="none" stroke="#C41009" stroke-width="10"/>
+  <polygon points="1096,320 1066,304 1066,336" fill="#C41009"/>
+
+  <!-- Middle standby conduit (cleanly terminates with arrowhead at workbench) -->
+  <path d="M 518 418 L 620 418 L 620 356 L 1076 356" fill="none" stroke="#0B2B46" stroke-width="6" stroke-dasharray="14 10"/>
+  <polygon points="1096,356 1072,344 1072,368" fill="#0B2B46"/>
+
+  <!-- Bottom idle conduit (routed cleanly at x=578 left of audit tape so zero occlusion) -->
+  <path d="M 518 554 L 578 554 L 578 392 L 1076 392" fill="none" stroke="#5C564C" stroke-width="5" stroke-dasharray="10 10"/>
+  <polygon points="1096,392 1074,381 1074,403" fill="#5C564C"/>
+
+  <!-- ══════ CENTER: AUDIT TAPE & MAGNIFYING LENS INSPECTING ACTUAL SIGNAL ══════ -->
+  <!-- Vertical inspection connector connecting active conduit cleanly to tape top at y=488 -->
+  <line x1="806" y1="320" x2="806" y2="488" stroke="#C41009" stroke-width="6" stroke-dasharray="10 8"/>
+  <circle cx="806" cy="320" r="12" fill="#C41009" stroke="#F3EFE4" stroke-width="4"/>
+
+  <g id="audit-log-tape" transform="translate(612, 488)">
+    <rect x="10" y="10" width="388" height="196" rx="8" fill="#D6CDB6"/>
+    <rect x="0" y="0" width="388" height="196" rx="8" fill="#FFFFFF" stroke="#0B2B46" stroke-width="6"/>
+    <rect x="0" y="0" width="388" height="34" rx="6" fill="#0B2B46"/>
+    <rect x="20" y="11" width="120" height="12" rx="2" fill="#F3EFE4"/>
+
+    <!-- Row 1: Verified match -->
+    <circle cx="34" cy="68" r="11" fill="#0B2B46"/>
+    <polyline points="29,68 33,72 40,63" fill="none" stroke="#F3EFE4" stroke-width="3.5" stroke-linecap="square"/>
+    <rect x="60" y="61" width="174" height="14" rx="2" fill="#0B2B46"/>
+    <rect x="252" y="61" width="110" height="14" rx="2" fill="#D6CDB6"/>
+
+    <!-- Row 2: Red highlighted actual execution trace -->
+    <circle cx="34" cy="112" r="11" fill="#C41009"/>
+    <rect x="60" y="105" width="218" height="14" rx="2" fill="#C41009"/>
+    <rect x="292" y="105" width="70" height="14" rx="2" fill="#B06B00"/>
+
+    <!-- Row 3: Amber warning trace -->
+    <circle cx="34" cy="156" r="11" fill="#B06B00"/>
+    <rect x="60" y="149" width="144" height="14" rx="2" fill="#5C564C"/>
+    <rect x="220" y="149" width="142" height="14" rx="2" fill="#D6CDB6"/>
+  </g>
+
+  <!-- Magnifying lens centered on the active signal junction -->
+  <g id="verification-lens">
+    <line x1="896" y1="232" x2="984" y2="144" stroke="#0B2B46" stroke-width="26" stroke-linecap="round"/>
+    <line x1="896" y1="232" x2="984" y2="144" stroke="#B06B00" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="806" cy="324" r="124" fill="#FFFFFF" fill-opacity="0.22"/>
+    <path d="M 728 262 A 96 96 0 0 1 838 232" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.72"/>
+    <circle cx="806" cy="324" r="128" fill="none" stroke="#0B2B46" stroke-width="16"/>
+    <circle cx="806" cy="324" r="118" fill="none" stroke="#B06B00" stroke-width="6"/>
+  </g>
+
+  <!-- ══════ RIGHT: COPILOT WORKBENCH & SELECTOR DIAL ══════ -->
+  <g id="copilot-workbench" transform="translate(1098, 174)">
+    <rect x="14" y="14" width="406" height="492" rx="12" fill="#D6CDB6"/>
+    <rect x="0" y="0" width="406" height="492" rx="12" fill="#FFFFFF" stroke="#0B2B46" stroke-width="7"/>
+    <rect x="0" y="0" width="406" height="48" rx="8" fill="#0B2B46"/>
+    <rect x="24" y="17" width="136" height="14" rx="2" fill="#F3EFE4"/>
+    <rect x="316" y="14" width="66" height="20" rx="4" fill="#C41009"/>
+
+    <!-- Selector dial card -->
+    <rect x="28" y="76" width="350" height="186" rx="8" fill="#F3EFE4" stroke="#0B2B46" stroke-width="4"/>
+    <circle cx="132" cy="169" r="64" fill="#FFFFFF" stroke="#0B2B46" stroke-width="7"/>
+    <circle cx="88" cy="126" r="8" fill="#C41009"/>
+    <circle cx="176" cy="126" r="8" fill="#B06B00"/>
+    <circle cx="176" cy="212" r="8" fill="#5C564C"/>
+    <line x1="132" y1="169" x2="96" y2="133" stroke="#C41009" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="132" cy="169" r="14" fill="#0B2B46"/>
+
+    <rect x="220" y="114" width="132" height="26" rx="4" fill="#0B2B46"/>
+    <rect x="234" y="123" width="84" height="8" rx="2" fill="#F3EFE4"/>
+    <rect x="220" y="154" width="132" height="24" rx="4" fill="#FFFFFF" stroke="#0B2B46" stroke-width="3"/>
+    <rect x="234" y="162" width="70" height="8" rx="2" fill="#5C564C"/>
+    <rect x="220" y="192" width="132" height="24" rx="4" fill="#FFFFFF" stroke="#0B2B46" stroke-width="3"/>
+    <rect x="234" y="200" width="94" height="8" rx="2" fill="#5C564C"/>
+
+    <!-- Execution pipeline & terminal output -->
+    <rect x="28" y="286" width="350" height="176" rx="8" fill="#0B2B46"/>
+    <rect x="52" y="314" width="18" height="18" rx="3" fill="#C41009"/>
+    <rect x="86" y="317" width="194" height="12" rx="2" fill="#F3EFE4"/>
+    <rect x="52" y="356" width="18" height="18" rx="3" fill="#B06B00"/>
+    <rect x="86" y="359" width="246" height="12" rx="2" fill="#7FA1BE"/>
+    <rect x="52" y="398" width="18" height="18" rx="3" fill="#7FA1BE"/>
+    <rect x="86" y="401" width="166" height="12" rx="2" fill="#7FA1BE"/>
+    <circle cx="332" cy="416" r="24" fill="#F3EFE4"/>
+    <polyline points="320,416 329,425 345,407" fill="none" stroke="#0B2B46" stroke-width="5.5" stroke-linecap="square"/>
+  </g>
+</svg>

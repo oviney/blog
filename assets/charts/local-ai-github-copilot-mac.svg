@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="650" viewBox="0 0 960 650" role="img" aria-labelledby="archTitle archDesc">
+  <title id="archTitle">Local AI and GitHub Copilot Experimental Architecture</title>
+  <desc id="archDesc">Architecture diagram of an Apple M5 Max workstation (128 GB unified memory, macOS 26.7.3) running Ollama 0.40.26 configured with OLLAMA_MAX_LOADED_MODELS=2, OLLAMA_CONTEXT_LENGTH=32768, and OLLAMA_NUM_PARALLEL=1. Observed traffic used native /api/chat for Open WebUI 0.14.3 and OpenAI-compatible /v1/chat/completions for the December 26 isolated offline Copilot CLI 1.0.130-6 launcher (passing CLI flags, NO_PROXY entries, private COPILOT_HOME, and 24,576 prompt / 8,192 output token limits), the desktop 1.8.0 Gemma run, and matched December 29 Copilot Project worker calls (local Muse and local Qwen). A separate December 28 local Muse CLI session ran the browser selection, separated by a dashed external boundary from remote hosted Copilot Fusion sessions and non-local services, above a correlated ten-check verification strip.</desc>
+
+  <!-- Economist off-white canvas -->
+  <rect width="960" height="650" fill="#F3EFE4"/>
+
+  <!-- Signature Economist red top tag & hairline -->
+  <rect x="30" y="16" width="72" height="12" fill="#E3120B"/>
+  <line x1="30" y1="16" x2="930" y2="16" stroke="#E3120B" stroke-width="2"/>
+
+  <!-- Title & Subtitle -->
+  <text x="30" y="56" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="700" fill="#121212">How local Ollama models wired into GitHub Copilot</text>
+  <text x="30" y="80" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#5C564C">Observed local API routes (/api/chat vs. /v1/chat/completions) and separate hosted sessions.</text>
+
+  <!-- ══════ LEFT / CENTER: LOCAL HOST BOUNDARY (MAC WORKSTATION) ══════ -->
+  <rect x="30" y="98" width="664" height="436" rx="8" fill="#FAF7F0" stroke="#0B2B46" stroke-width="2.5"/>
+  <rect x="30" y="98" width="664" height="30" rx="6" fill="#0B2B46"/>
+  <text x="44" y="118" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="700" letter-spacing="0.4" fill="#FFFFFF">LOCAL WORKSTATION — APPLE M5 MAX · 128 GB UNIFIED MEMORY · macOS 26.7.3</text>
+
+  <!-- Local Models + Ollama Runtime -->
+  <g id="ollama-runtime" transform="translate(46, 144)">
+    <rect width="244" height="374" rx="6" fill="#FFFFFF" stroke="#0B2B46" stroke-width="2"/>
+    <rect width="244" height="28" rx="5" fill="#0F3A5F"/>
+    <text x="122" y="19" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#FFFFFF">OLLAMA 0.40.26 (127.0.0.1:11434)</text>
+
+    <!-- Two distinct endpoint badges -->
+    <rect x="14" y="38" width="216" height="24" rx="4" fill="#F3EFE4" stroke="#5C564C" stroke-width="1.2"/>
+    <text x="122" y="54" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#0B2B46">Native: /api/chat</text>
+
+    <rect x="14" y="68" width="216" height="24" rx="4" fill="#FFF8EC" stroke="#0B2B46" stroke-width="1.2"/>
+    <text x="122" y="84" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" font-weight="600" fill="#0B2B46">OpenAI: /v1/chat/completions</text>
+
+    <!-- Model 1: Muse -->
+    <rect x="14" y="104" width="216" height="58" rx="5" fill="#F3EFE4" stroke="#0B2B46" stroke-width="1.5"/>
+    <rect x="14" y="104" width="6" height="58" rx="2" fill="#C41009"/>
+    <text x="28" y="125" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12" font-weight="700" fill="#0B2B46">muse-glimmer-1.5:30b</text>
+    <text x="28" y="145" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#5C564C">19.3 GB · MLX/NVFP4 · CLI/Proj</text>
+
+    <!-- Model 2: Gemma -->
+    <rect x="14" y="172" width="216" height="58" rx="5" fill="#F3EFE4" stroke="#0B2B46" stroke-width="1.5"/>
+    <rect x="14" y="172" width="6" height="58" rx="2" fill="#8A5200"/>
+    <text x="28" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12" font-weight="700" fill="#0B2B46">gemma4:31b</text>
+    <text x="28" y="213" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#5C564C">19.4 GB · MLX · CLI + Desktop</text>
+
+    <!-- Model 3: Qwen -->
+    <rect x="14" y="240" width="216" height="58" rx="5" fill="#F3EFE4" stroke="#0B2B46" stroke-width="1.5"/>
+    <rect x="14" y="240" width="6" height="58" rx="2" fill="#0B2B46"/>
+    <text x="28" y="261" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12" font-weight="700" fill="#0B2B46">qwen4:35b-a3b</text>
+    <text x="28" y="281" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#5C564C">35.9 GB · MLX · CLI + Challenger</text>
+
+    <!-- Configured Ollama service caps -->
+    <rect x="14" y="308" width="216" height="54" rx="4" fill="#FAF7F0" stroke="#D6CDB6" stroke-width="1"/>
+    <text x="22" y="324" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#0B2B46">Configured server defaults:</text>
+    <text x="22" y="339" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#5C564C">MAX_LOADED_MODELS=2 · PARALLEL=1</text>
+    <text x="22" y="354" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#5C564C">OLLAMA_CONTEXT_LENGTH=32768</text>
+  </g>
+
+  <!-- Separate API Path 1: Native /api/chat -> Open WebUI (slate dashed) -->
+  <line x1="290" y1="194" x2="330" y2="194" stroke="#5C564C" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <polygon points="340,194 328,188 328,200" fill="#5C564C"/>
+
+  <!-- Separate API Path 2: /v1/chat/completions -> Dec 26 CLI & Desktop Gemma (navy solid) -->
+  <line x1="290" y1="224" x2="312" y2="224" stroke="#0B2B46" stroke-width="2.5"/>
+  <line x1="312" y1="224" x2="312" y2="458" stroke="#0B2B46" stroke-width="2.5"/>
+
+  <!-- Arrow to Dec 26 Isolated Offline CLI (y=266, observed /v1) -->
+  <line x1="312" y1="266" x2="330" y2="266" stroke="#0B2B46" stroke-width="2.5"/>
+  <polygon points="340,266 328,260 328,272" fill="#0B2B46"/>
+
+  <!-- Arrow to Dec 28 Separate Local Muse CLI (y=358, local mac-local provider; route not in Dec 26 log) -->
+  <line x1="312" y1="358" x2="330" y2="358" stroke="#0B2B46" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <polygon points="340,358 328,352 328,364" fill="#0B2B46"/>
+
+  <!-- Arrow to Copilot Desktop & Project (y=458, Dec 26 Gemma /v1 observed; Project local Ollama) -->
+  <line x1="312" y1="458" x2="330" y2="458" stroke="#0B2B46" stroke-width="2.5"/>
+  <polygon points="340,458 328,452 328,464" fill="#0B2B46"/>
+
+  <!-- Surface 1: Open WebUI (/api/chat) -->
+  <g id="open-webui" transform="translate(340, 144)">
+    <rect width="338" height="66" rx="6" fill="#FFFFFF" stroke="#5C564C" stroke-width="1.8"/>
+    <text x="14" y="23" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="700" fill="#0B2B46">Open WebUI 0.14.3</text>
+    <text x="14" y="41" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" font-weight="600" fill="#5C564C">Observed route: /api/chat</text>
+    <text x="14" y="57" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">Initial local model exploration</text>
+  </g>
+
+  <!-- Surface 2a: Dec 26 Isolated Offline CLI (/v1/chat/completions) -->
+  <g id="copilot-cli-offline" transform="translate(340, 220)">
+    <rect width="338" height="98" rx="6" fill="#FFFFFF" stroke="#0B2B46" stroke-width="2"/>
+    <rect x="14" y="10" width="142" height="20" rx="3" fill="#0B2B46"/>
+    <text x="85" y="24" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">DEC 26 OFFLINE CLI</text>
+    <text x="166" y="24" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12" font-weight="700" fill="#0B2B46">Copilot CLI 1.0.130-6</text>
+    <text x="14" y="46" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#5C564C">COPILOT_OFFLINE=true · private COPILOT_HOME</text>
+    <text x="14" y="65" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#0B2B46">• /v1/chat/completions via mac-local/* (/model switch)</text>
+    <text x="14" y="84" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">• Registry limits: 24,576 prompt / 8,192 output tokens</text>
+  </g>
+
+  <!-- Surface 2b: Dec 28 Separate Local Muse CLI Session -->
+  <g id="copilot-cli-browser" transform="translate(340, 328)">
+    <rect width="338" height="62" rx="6" fill="#FFFFFF" stroke="#0B2B46" stroke-width="1.8"/>
+    <rect x="14" y="10" width="154" height="20" rx="3" fill="#0F3A5F"/>
+    <text x="91" y="24" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">DEC 28 SEPARATE CLI</text>
+    <text x="178" y="24" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0B2B46">Local Muse (99.5 s)</text>
+    <text x="14" y="49" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">• Synthetic browser selection (4 actions + browser-use)</text>
+  </g>
+
+  <!-- Surface 3: Copilot Desktop & Project -->
+  <g id="copilot-desktop" transform="translate(340, 400)">
+    <rect width="338" height="118" rx="6" fill="#FFFFFF" stroke="#0B2B46" stroke-width="2"/>
+    <rect x="14" y="10" width="166" height="20" rx="3" fill="#8A5200"/>
+    <text x="97" y="24" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">DESKTOP 1.8.0 &amp; PROJECT</text>
+    <text x="190" y="24" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#0B2B46">5 models · Gemma (/v1)</text>
+    <text x="14" y="47" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0B2B46">Coordinator: Fusion (2 hosted calls) → Local Muse</text>
+    <text x="14" y="68" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">• Worker 1: Local Muse (product eng. · /v1 matched)</text>
+    <text x="14" y="88" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#5C564C">• Worker 2: Local Qwen (challenger · /v1 matched)</text>
+    <text x="14" y="107" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#8A5200">Coordinator total context: 105,173 → 72,933 tokens</text>
+  </g>
+
+  <!-- ══════ RIGHT: EXTERNAL / HOSTED BOUNDARY ══════ -->
+  <rect x="716" y="98" width="214" height="436" rx="8" fill="#FFF8EC" stroke="#C41009" stroke-width="2" stroke-dasharray="7 5"/>
+  <rect x="716" y="98" width="214" height="30" rx="6" fill="#C41009"/>
+  <text x="823" y="117" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.2" font-weight="700" letter-spacing="0.4" fill="#FFFFFF">EXTERNAL / HOSTED BOUNDARY</text>
+
+  <!-- Hosted Session Card 1 -->
+  <g transform="translate(730, 144)">
+    <rect width="186" height="142" rx="6" fill="#FFFFFF" stroke="#C41009" stroke-width="1.5"/>
+    <text x="12" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12" font-weight="700" fill="#C41009">Separate Hosted Sessions</text>
+    <text x="12" y="42" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#0B2B46">Dec 28 Copilot Fusion (CLI)</text>
+    <text x="12" y="59" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#5C564C">Browser selection (40.0 s)</text>
+    <text x="12" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#5C564C">Policy: standard (gpt-6.2-sol)</text>
+    <text x="12" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#0B2B46">Initial Project Coordinator</text>
+    <text x="12" y="119" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#5C564C">First 2 inference calls hosted</text>
+  </g>
+
+  <!-- Hosted Session Card 2 -->
+  <g transform="translate(730, 302)">
+    <rect width="186" height="216" rx="6" fill="#FFFFFF" stroke="#8A5200" stroke-width="1.5"/>
+    <text x="12" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12" font-weight="700" fill="#8A5200">Non-Local App Services</text>
+    <text x="12" y="42" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#5C564C">Dec 26 launcher passed</text>
+    <text x="12" y="57" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.6" font-weight="500" fill="#5C564C">these CLI flags:</text>
+    <text x="12" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" font-weight="600" fill="#0B2B46">--sync-session=off</text>
+    <text x="12" y="98" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" font-weight="600" fill="#0B2B46">--no-auto-update</text>
+    <text x="12" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.3" font-weight="600" fill="#0B2B46">--disable-client-telemetry</text>
+    <text x="12" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" font-weight="600" fill="#0B2B46">--disable-builtin-mcps</text>
+    <text x="12" y="160" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.4" font-weight="600" fill="#8A5200">Local inference alone does not</text>
+    <text x="12" y="175" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.4" font-weight="600" fill="#8A5200">prove full network isolation.</text>
+    <text x="12" y="196" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="9.8" font-weight="500" fill="#5C564C">127.0.0.1, localhost in NO_PROXY.</text>
+  </g>
+
+  <!-- Clean orthogonal dashed connector from Desktop Coordinator line to Initial Project Coordinator -->
+  <path d="M 678 444 L 704 444 L 704 258 L 722 258" fill="none" stroke="#C41009" stroke-width="2" stroke-dasharray="5 4"/>
+  <polygon points="730,258 720,253 720,263" fill="#C41009"/>
+
+  <!-- ══════ BOTTOM: CORRELATED VERIFICATION STRIP ══════ -->
+  <g id="verification-strip" transform="translate(30, 550)">
+    <rect width="900" height="80" rx="6" fill="#FFFFFF" stroke="#0B2B46" stroke-width="2"/>
+    <rect width="900" height="24" rx="5" fill="#0B2B46"/>
+    <text x="14" y="16" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.4" fill="#FFFFFF">CROSS-CHECKING CORRELATED RECORDS (DEC 26: 10/10 CHECKS — ENV, 3 WEBUI, 3 CLI, 2 DESKTOP, CLEANUP)</text>
+
+    <rect x="14" y="34" width="204" height="34" rx="4" fill="#F3EFE4" stroke="#D6CDB6" stroke-width="1"/>
+    <text x="116" y="55" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#0B2B46">1. UI picker &amp; Copilot events</text>
+
+    <polygon points="229,51 221,46 221,56" fill="#0B2B46"/>
+
+    <rect x="234" y="34" width="214" height="34" rx="4" fill="#F3EFE4" stroke="#D6CDB6" stroke-width="1"/>
+    <text x="341" y="55" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#0B2B46">2. Ollama log (time + HTTP)</text>
+
+    <polygon points="459,51 451,46 451,56" fill="#0B2B46"/>
+
+    <rect x="464" y="34" width="204" height="34" rx="4" fill="#F3EFE4" stroke="#D6CDB6" stroke-width="1"/>
+    <text x="566" y="55" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#0B2B46">3. Recorded response</text>
+
+    <polygon points="679,51 671,46 671,56" fill="#0B2B46"/>
+
+    <rect x="684" y="34" width="202" height="34" rx="4" fill="#FFF8EC" stroke="#C41009" stroke-width="1.5"/>
+    <text x="785" y="55" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#C41009">4. Session boundary check</text>
+  </g>
+</svg>
