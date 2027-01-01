@@ -33,6 +33,9 @@ bash scripts/validate-posts.sh
 
 # Validate all posts
 bash scripts/validate-posts.sh --all
+
+# Check external links, SHA-256 manifest integrity, and separate evidence/editorial gates
+python3 scripts/check-editorial-verification.py --manifest <assessment.md> _posts/YYYY-MM-DD-slug.md --check-links
 ```
 
 **Tech stack:** Jekyll (Ruby), SCSS, Vanilla JS, Playwright (TypeScript), GitHub Actions, GitHub Pages

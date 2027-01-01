@@ -1,7 +1,7 @@
 ---
 name: jekyll-qa
 description: 'QA and CI/CD pipeline management. Use when reviewing PRs, diagnosing CI failures, running Playwright tests, checking accessibility, or verifying production deploys.'
-version: 2.2.0
+version: 2.5.0
 triggers:
   - PR created for bug fix or feature
   - Need to review code changes
@@ -42,6 +42,9 @@ Optional: Steps to Reproduce, Reference/Screenshots, Affected URL
 - `pa11y-ci ^4.1.0` (lockfile resolves to **4.1.1** as of #944; aligns with native lodash `~4.18.1` dep)
 - `lighthouse ^12.8.2`
 - `package.json` override `lodash: ^4.18.1` — predates pa11y-ci 4.1.1 and may still be load-bearing for other transitive deps; do not remove without auditing the dep graph (see #944 closing notes)
+
+- **Build validation**: `bundle exec jekyll build`
+- **Editorial verification gate**: `python3 scripts/check-editorial-verification.py --manifest <assessment.md> _posts/<post>.md --check-links --check-layout` (enforces separate Evidence + 5-dimension Editorial judgements, unambiguous verdicts, SHA-256 manifest binding, and real built-page `320/390/1280px` horizontal-overflow + accessible figure-link checks with external origins blocked—never a substitute CSS fixture; regression suite `python3 tests/editorial-verification.py`)
 
 ## Visual Verification Gate (FIRST GATE — before trusting CI)
 

@@ -1,7 +1,7 @@
 ---
 name: editorial
 description: 'Editorial standards for blog content. Use when writing posts, editing articles, managing SEO, updating documentation, or reviewing content quality.'
-version: 1.2.0
+version: 2.3.0
 triggers:
   - Write or edit a blog post
   - SEO improvements needed
@@ -39,9 +39,9 @@ image_caption: "Illustration: short line explaining the image's editorial point"
 
 - `image_alt` must describe the visible scene for readers using assistive technology
 - `image_alt` must **not** contain image-generation prompt language, art direction, or rendering style notes
-- `image_caption` is required and should explain the image's story in one short line
+- `image_caption` is required and should explain the image's story in one short line (credit budget ≤ 40 chars)
 - Prefer one clear metaphor or conflict over diagrams, taxonomies, or labelled explainer art
-- Avoid in-image copy; Economist-style theme images should usually carry the idea visually
+- Avoid in-image copy; Economist-style theme images should usually carry the idea visually (SVG hero images must contain zero `<text>` elements)
 
 ### Categories (use exactly one)
 
@@ -70,17 +70,18 @@ Tags outside this list are allowed when none fit; document the addition in the P
 
 - **Voice**: Professional, analytical, data-driven — inspired by The Economist
 - **Structure**: Lead with the key insight, support with data, conclude with implications
-- **Length**: 800-1500 words (4-7 min read)
-- **Citations**: Include specific data points with sources
+- **Length**: 800-1500 words (4-7 min read) for standard essays; longer field reports are permitted when technical evidence and reproducibility justify the depth
+- **Citations**: Include specific data points with verified sources
 - **Tone**: Authoritative but accessible, avoid jargon without explanation
 
 ### SEO Checklist
 
 - [ ] Title under 60 characters
-- [ ] Meta description via excerpt (first paragraph, under 160 chars)
+- [ ] Meta description (`description` front matter, ≤ 160 chars)
+- [ ] Standfirst (`subtitle`, target 20–28 words, soft cap 40, hard cap 60)
 - [ ] One H1 (the title), logical H2/H3 hierarchy
 - [ ] Image with descriptive alt text that describes the scene, not the art direction
-- [ ] Image caption that explains the image's editorial point
+- [ ] Image caption that explains the image's editorial point (≤ 40 chars)
 - [ ] Internal links to related posts where natural
 - [ ] Category correct (one of the four allowed values)
 - [ ] Tags: 2–5 entries, `lowercase-hyphen`, from canonical vocabulary
@@ -105,118 +106,158 @@ Tags outside this list are allowed when none fit; document the addition in the P
 ## File Naming
 
 - Posts: `YYYY-MM-DD-slug-with-hyphens.md`
-- Images: `/assets/images/slug-matching-post.png`
-- Charts: `/assets/charts/slug-matching-post.png`
+- Images: `/assets/images/slug-matching-post.png` (or `.svg`)
+- Charts: `/assets/charts/slug-matching-post.png` (or `.svg`)
 
-## Editorial Review Format
+## Editorial Review & Evidence Verification Standard
 
-Every AI-generated editorial review **must** contain two sections in the following order.
+Every AI-generated editorial review **must** be saved privately (never inside published post bodies or `_site/`) and contain three parts in order: **Section A — Editorial Notes**, **Section B — Claim-Level Verification Report**, and **Section C — Revision Integrity Manifest**.
 
-### Section A — Editorial Notes
+### Proportionality
 
-Standard qualitative feedback covering:
-- Structure and argument flow
+Apply experiment, first-hand record, and reproducibility checks strictly where an article makes empirical, technical-setup, or product-behaviour claims. Do **not** impose experiment methods tables or code-execution tests on opinion essays or non-empirical posts. Likewise, impose **no universal word-count cap** and **no automated keyword scoring of prose**—editorial judgements must be reasoned from reader value and primary evidence, with justified `N/A` wherever a check does not apply.
+
+### Separate Evidence & Editorial Verdicts (Dual Gate)
+
+Technical or factual clearance alone is **never sufficient** for `PUBLISH`. Every substantive private review must record **three explicit, unambiguous top-level decisions** (so automated verification never silently clears a missing, ambiguous, or unrecognised verdict):
+
+```markdown
+- **Evidence verdict:** `PASS` | `FAIL`
+- **Editorial verdict:** `PASS` | `FAIL`
+- **Final recommendation:** `PUBLISH` | `REVISE`
+```
+
+`PUBLISH` is permitted **only** when **both** `Evidence verdict: PASS` (zero blocking rows in Section B) **and** `Editorial verdict: PASS` (all five dimensions in Section A explicitly judged `PASS` or justified `N/A`, with zero `FAIL` rows).
+
+### Section A — Editorial Notes & Editorial Judgements
+
+Qualitative feedback covering:
+- Structure, scannability, and argument flow
 - Tone and voice consistency with The Economist style
-- Missing context or logical gaps
-- Readability and audience fit
+- Missing context, causal overreach, overgeneralisation, or fairness to vendors/open-source projects
+- Cross-artifact consistency across prose, code blocks, tables, illustrations, alt text, and captions
+- Confidentiality and personal attribution (zero employer/internal disclosure unless explicitly authorised)
+
+Every review must include an explicit **Editorial Judgements** table assessing six proportionate dimensions, with concrete **Reason & Evidence** for every row (including justified `N/A` when a dimension genuinely does not apply, such as an opinion essay with no diagrams, product criticism, empirical experiment evidence, or setup instructions):
+
+```markdown
+### Editorial Judgements
+
+| Dimension | Status | Reason & Evidence |
+|---|---|---|
+| Practical reader usefulness | PASS / FAIL / N/A | Does the post give its intended reader an actionable takeaway or safe, reproducible path where technical? |
+| Nearest existing capabilities checked | PASS / FAIL / N/A | Before criticizing a tool/product or requesting features, were the nearest documented current controls checked and credited? |
+| Narrative payoff and pace | PASS / FAIL / N/A | Does the strongest finding/decision land as the payoff without repetitive audit-log drag (judged on craft, not a fixed length cap)? |
+| Diagram readability and mobile access | PASS / FAIL / N/A | Where diagrams appear, do phone-width readers get full-size links, concise text takeaways, and short useful `alt` text (with detail in `<desc>` or prose), verified on the **actual built full page** at `320px`, `390px`, and `1280px` with zero horizontal overflow (never a substitute CSS fixture)? |
+| Integrity of tested vs suggested steps | PASS / FAIL / N/A | Are historical tested configurations/steps separated clearly from current-docs or unexecuted suggested steps? |
+| Engineering discovery & practice coverage | PASS / FAIL / N/A | Does the post capture the most valuable engineering discoveries from the underlying evidence—including unexpected successes, failure modes, practical workarounds, and changes in engineering practice—without burying them or drifting beyond observed evidence? |
+```
+
+Any `FAIL` row—or any missing or unjustified dimension—sets `Editorial verdict: FAIL` and blocks `PUBLISH` even when Section B is completely green.
 
 Any new copy suggested by the reviewer that does not appear in the original post must be labeled `[Suggested rewrite]` so the author can distinguish reviewer suggestions from original content.
 
-### Section B — Verification Report
+### Section B — Claim-Level Verification Report
 
-A **mandatory** table listing every statistic, data point, percentage, and quote-like line found in the post. The table must appear under its own heading.
+List **every material factual claim atomically** — never bundle unrelated factual claims into a single `VERIFIED` row when they rely on separate sources or observations.
 
 ```markdown
 ## Verification Report
 
-| # | Claim | Type | Source in post | Status |
-|---|-------|------|----------------|--------|
-| 1 | "73% of teams report improved velocity" | Stat | Para 2 | ✅ VERIFIED — links to [World Quality Report 2025](https://www.opentext.com/en/media/report/world-quality-report-17th-edition) |
-| 2 | "velocity improved 2x" | Stat | Para 4 | ❌ UNVERIFIED — no source provided |
-| 3 | "Netflix said quality is everyone's job" | Quote | Para 6 | ❌ UNVERIFIED — paraphrase, not verbatim |
-| 4 | "$4.45 million average breach cost" | Stat | Para 3 | ⚠️ NEEDS-LINK — source cited but hyperlink missing |
+| # | Claim & Location | Evidence Type | Source / Sanitised Ref | Supporting Passage / Observation | Version & Date | Status | Remaining Limitations |
+|---|------------------|---------------|------------------------|----------------------------------|----------------|--------|-----------------------|
 ```
+
+#### Evidence types & acceptance criteria
+
+| Evidence Type | What qualifies | Acceptance requirement |
+|---|---|---|
+| **Public source** | External docs, papers, benchmarks, release notes, public issues | Live HTTP resolution checked (distinguishing confirmed `4xx/5xx` from transient network/access blocks); final redirect destination matches topic; exact supporting passage on the target page directly supports the claim for the relevant product/version. Public issues must be described as user reports unless root cause and resolution are confirmed. |
+| **First-hand recorded** | Author's own logs, measurements, traces, or configs **directly inspected by the reviewer** | Supported by reviewer-inspected private evidence referenced via a sanitised identifier (never exposing private paths/secrets publicly), paired with a concise sanitised methods/configuration/limitations summary in the article. |
+| **Author-confirmed experience** | First-person motivation, judgment, recollection, or direct action explicitly confirmed by the author | Matches an explicit author statement without AI embellishment. Reconstructed emotions, motives, or unconfirmed actions must be neutralised or marked `⚠️ NEEDS-AUTHOR-CONFIRM`. |
+| **Secondary AI report** | A claim about private records reported by another AI system, not directly inspected by this reviewer | **Never** mark verified solely because another AI described it as verified. Must be directly inspected or marked `⚠️ NEEDS-AUTHOR-CONFIRM` for human sign-off. |
+| **Inference / Causation** | Causal claim, generalisation, or interpretation beyond raw observations | Must be explicitly qualified as inference unless backed by a controlled comparison or baseline. Correlated log fields are not independent verification; missing records never prove an event did not occur; functional success does not erase a protocol violation. |
+| **Opinion / Recommendation** | Practitioner advice, product feedback, or editorial judgement | Clearly framed as personal practice/opinion, bounded to tested versions and surfaces, and grounded in observed evidence rather than asserting untested product-wide absences. |
+| **Unresolved** | Open question where available evidence cannot establish root cause or parameter values | Preserves the uncertainty explicitly in prose without speculating. |
 
 #### Status labels
 
-| Label | Meaning |
-|-------|---------|
-| ✅ VERIFIED | Stat or quote has a valid source link in the post |
-| ⚠️ NEEDS-LINK | Source is mentioned but the hyperlink is missing or broken |
-| ❌ UNVERIFIED | No source provided, or a paraphrase is presented as a direct quote |
+| Label | Meaning | Blocks PUBLISH? |
+|---|---|---|
+| `✅ VERIFIED-PUBLIC` | Public URL resolves cleanly and inspected page content directly supports the exact claim | No |
+| `✅ VERIFIED-RECORDED` | First-hand observation directly inspected by the reviewer in private evidence, with sanitised methods/limitations in the post | No |
+| `✅ AUTHOR-CONFIRMED` | First-person experience/judgment explicitly confirmed by the author (not reconstructed) | No |
+| `ℹ️ OPINION-BOUNDED` | Clearly framed personal recommendation or bounded judgement (no unverified factual premise) | No |
+| `⚠️ NEEDS-LINK` | Public source missing, hyperlink omitted, or URL confirmed broken (`4xx/5xx`) in body or References | **Yes** |
+| `⚠️ LINK-UNCHECKED` | External URL could not be reached due to transient network error or restricted access (not a confirmed 404, but not yet verified) | **Yes** |
+| `⚠️ SOURCE-MISMATCH` | URL returns HTTP 200, but target page does not support the attributed claim, version, or feature | **Yes** |
+| `⚠️ NEEDS-AUTHOR-CONFIRM` | Reconstructed first-person statement or uninspected secondary-AI private-record detail requiring author confirmation | **Yes** |
+| `❌ UNVERIFIED` | Material factual, causal, or reproducibility claim lacks adequate evidence | **Yes** |
+| `❌ CONTRADICTED` | Claim conflicts with primary documentation, supplied configuration, execution records, or an accompanying illustration | **Yes** |
+| `❌ STALE-VERDICT` | Post or referenced illustration changed after the verification verdict was recorded | **Yes** |
 
 #### Blocking rule
 
-If **any** row in the Verification Report has status ❌ UNVERIFIED or ⚠️ NEEDS-LINK, the review **must**:
+If **any** Section B row carries a blocking status (`⚠️` or `❌`), OR if **any** Section A Editorial Judgement dimension is `FAIL`, missing, or lacks reason/evidence, the review **must**:
+1. Set `Evidence verdict: FAIL` (if Section B has blocking items) and/or `Editorial verdict: FAIL` (if Section A has blocking items)
+2. Flag the factual blocking count at the top of Section B (`⚠️ VERIFICATION FAILURES: N blocking item(s)`) when `N > 0`
+3. List the concrete corrective action for each blocking factual or editorial item
+4. Return `Final recommendation: REVISE` and **not** approve the post for publication
 
-1. Flag the count at the top of the review: `⚠️ VERIFICATION FAILURES: N items unverified`
-2. List the required actions to resolve each failure
-3. **Not** approve the post for merge
+A post may receive `Final recommendation: PUBLISH` only when **both** `Evidence verdict: PASS` (`0` Section B blockers) **and** `Editorial verdict: PASS` (`0` Section A blockers across all 6 dimensions).
 
-A post may only be approved when every row in the Verification Report is ✅ VERIFIED.
+### Technical Reproducibility Rules (for technical/how-to posts)
+
+- Compare every published command, flag, file path, and configuration example against the implementation actually tested.
+- Separate **historical tested configuration** (including exact limits, flags, and defaults) from **illustrative current-documentation examples**; explicitly label any unexecuted or simplified snippet as illustrative.
+- Disclose material omissions (such as context limits, proxy bypasses, or CLI flags) rather than implying a simplified example reproduces the exact tested environment.
+- Test safe, isolated commands/configs where feasible; never run consequential commands or mutate personal configuration merely to test an example.
+
+### Independent Adversarial Review Rules
+
+- Run substantive review in a **fresh review context** that does not contain the authoring agent's conclusions, prior verdicts, or desired outcome.
+- Actively look for evidence capable of disproving the article's claims across: technical accuracy, unsupported causation, overgeneralisation, experimental protocol validity, personal attribution, vendor/OSS fairness, reproducibility, and contradictions across prose, code, tables, and illustrations (including SVG text, `<desc>`, `alt`, and captions).
+- Explicitly check whether the article captured the most valuable engineering discoveries from the underlying evidence—unexpected successes, failure modes, practical workarounds, and changes in engineering practice—rather than burying them in footnotes or drifting beyond what the records support.
+- Resolve reviewer disagreements strictly via primary evidence — never by deferring to an earlier AI verdict.
+
+### Section C — Revision Integrity Manifest
+
+Bind every editorial verdict to exact SHA-256 hashes of the reviewed post and every referenced illustration (`image:` front matter + inline `assets/...` references). Generate and verify the manifest with:
+
+```bash
+python3 scripts/check-editorial-verification.py --init-manifest _posts/YYYY-MM-DD-slug.md
+python3 scripts/check-editorial-verification.py --manifest path/to/private-assessment.md _posts/YYYY-MM-DD-slug.md --check-links
+```
+
+**Post-verdict mutation rule:** Never issue `PUBLISH` and then apply material factual edits to the post or any illustration without invalidating the manifest and completing a fresh substantive review of the updated hashes.
 
 #### `[Suggested rewrite]` convention
 
-When the reviewer proposes alternative wording — a rewritten sentence, a new paragraph, or a replacement heading — it must be wrapped with the `[Suggested rewrite]` label:
-
-```markdown
-[Suggested rewrite] Consider replacing "tests broke a lot" with:
-"Regression failures increased 40% quarter-over-quarter, according to the team's internal dashboard."
-```
-
-This prevents AI-generated copy from being mistaken for original author text.
-
-### Example Review
-
-Below is a complete example showing both sections applied to a hypothetical post.
-
----
-
-> **Editorial Review — "The Hidden Cost of Flaky Tests"**
->
-> ### Section A — Editorial Notes
->
-> **Structure**: The post opens strong with a real-world anecdote but loses momentum in paragraphs 4–5 where it lists framework features without tying them back to the cost argument. Consider cutting the feature list and replacing it with a before/after comparison.
->
-> **Tone**: Mostly on-brand. Paragraph 7 shifts to an informal register ("tests broke a lot") that clashes with the analytical voice used elsewhere.
->
-> [Suggested rewrite] Consider replacing "tests broke a lot" with:
-> "Regression failures increased 40% quarter-over-quarter, according to the team's internal dashboard."
->
-> **Missing context**: The conclusion references "industry benchmarks" without naming them. Either cite the benchmark or remove the claim.
->
-> ### Section B — Verification Report
->
-> ⚠️ VERIFICATION FAILURES: 2 items unverified
->
-> | # | Claim | Type | Source in post | Status |
-> |---|-------|------|----------------|--------|
-> | 1 | "Flaky tests cost Google $3.5 billion/year" | Stat | Para 1 | ✅ VERIFIED — links to [Google Testing Blog 2023](https://testing.googleblog.com/2023/flaky-tests) |
-> | 2 | "60% of CI failures are non-deterministic" | Stat | Para 3 | ❌ UNVERIFIED — no source provided |
-> | 3 | "as Martin Fowler noted, 'non-deterministic tests are useless'" | Quote | Para 5 | ✅ VERIFIED — links to [martinfowler.com](https://martinfowler.com/articles/nonDeterminism.html) |
-> | 4 | "industry benchmarks show 15% productivity loss" | Stat | Para 8 | ❌ UNVERIFIED — "industry benchmarks" not identified |
->
-> **Required actions before approval:**
-> 1. Item 2 — Add a source for the 60% CI failure claim, or remove the statistic
-> 2. Item 4 — Name the specific benchmark and add a link, or soften to qualitative language
-
----
+Wrap any reviewer-proposed wording with `[Suggested rewrite]` so AI-proposed prose is never mistaken for original author text.
 
 ## Validation
 
-After creating or editing content:
+After creating or editing content, run:
 
 ```bash
+bash scripts/validate-posts.sh --all
+bash scripts/validate-post-quality.sh
+python3 scripts/check-editorial-verification.py --manifest <private-assessment.md> _posts/YYYY-MM-DD-slug.md --check-links --check-layout
 bundle exec jekyll build
 ```
 
 Check that:
-- Post appears in `_site/` with correct URL
-- Images load (check paths)
-- No Liquid template errors in build output
-- Front matter YAML is valid
+- Post appears in `_site/` with correct URL and zero private review artifacts enter `_site/`
+- Hero and inline illustrations render cleanly on desktop and mobile viewports
+- All external links resolve cleanly and inline links match `## References`
+- No Liquid template errors or front-matter YAML issues appear in build output
 
 ## Version History
 
+- **2.3.0** (2027-01-01): Added 6th Section A Editorial Judgement dimension (`Engineering discovery & practice coverage`) requiring empirical articles to surface unexpected successes, failure modes, practical workarounds, and changes in engineering practice without exceeding observed evidence (justified `N/A` for non-empirical essays)
+- **2.2.0** (2026-12-31): Required real built-page horizontal overflow (`scrollWidth <= clientWidth` at `320px`, `390px`, `1280px`) and accessible full-size figure-link verification via `--check-layout` (never a substitute CSS fixture)
+- **2.1.0** (2026-12-31): Added separate Evidence and Editorial judgement verdicts (making factual clearance alone insufficient for `PUBLISH`), 5-dimension proportionate Editorial Judgements table with justified `N/A` support and mobile diagram access rules, and strict unambiguous verdict parsing in `scripts/check-editorial-verification.py`
+- **2.0.0** (2026-12-30): Added atomic claim-level verification taxonomy, source-integrity and HTTP/passage verification rules, first-hand engineering evidence policy, technical reproducibility rules, fresh-context adversarial review requirements, and SHA-256 revision-integrity manifest binding (`scripts/check-editorial-verification.py`)
+- **1.2.0** (2026-04-26): Minor editorial standard updates
 - **1.1.0** (2026-04-11): Added mandatory two-section editorial review format with Verification Report, blocking rule for unverified claims, and `[Suggested rewrite]` convention
 - **1.0.0** (2026-04-04): Initial skill creation — editorial standards, blog post conventions, documentation guidelines
